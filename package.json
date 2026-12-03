@@ -21,7 +21,8 @@
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "active-win": "^8.2.1"
+    "active-win": "^8.2.1",
+    "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config": "^3.0.0",
