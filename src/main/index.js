@@ -1,7 +1,9 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import activeWindow from 'active-win'
+
 
 function createWindow() {
   // Create the browser window.
@@ -41,6 +43,7 @@ function createWindow() {
 app.whenReady().then(() => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
+  setInterval(sprawdzOkno, 2000)
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -72,3 +75,13 @@ app.on('window-all-closed', () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.
+
+async function sprawdzOkno(){
+  const okno = await activeWindow()
+  const czas = powerMonitor.getSystemIdleTime()
+  if(okno){
+    console.log(okno.owner.name, ' | ', okno.title)
+    console.log(okno.owner.name, ' | ', okno.url)
+    console.log(czas)
+  }
+}
