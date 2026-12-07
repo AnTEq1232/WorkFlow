@@ -27,6 +27,10 @@ export function createDb(filename) {
     // Zwraca listę { label, seconds } dla jednego dnia.
     getDay(day) {
       return db.prepare('SELECT label, seconds FROM usage WHERE day = ?').all(day)
+    },
+
+    getRange(from, to){
+      return db.prepare('SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label').all(from,to)
     }
   }
 }
