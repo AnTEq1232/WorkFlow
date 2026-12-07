@@ -6,6 +6,7 @@ import activeWindow from 'active-win'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
 import { createTray } from './tray.js'
+import { getToday } from '../core/data.js'
 
 let isQuitting = false
 
@@ -49,7 +50,9 @@ function createWindow() {
 app.whenReady().then(() => {
 
   const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
+  ipcMain.handle('get-today', () => db.getDay(getToday()))
   const rules = { apps: ['Visual Studio Code'], sites: ['GitHub'] }
+  const today = getToday()
   startSampler(db, rules, 300)
 
   // Set app user model id for windows
