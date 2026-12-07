@@ -1,11 +1,11 @@
-import { app, shell, BrowserWindow, ipcMain, powerMonitor } from 'electron'
+import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import activeWindow from 'active-win'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
 import { createTray } from './tray.js'
+import { getToday } from '../core/date.js'
 
 let isQuitting = false
 
@@ -49,7 +49,9 @@ function createWindow() {
 app.whenReady().then(() => {
 
   const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
+  ipcMain.handle('get-today', () => db.getDay(getToday()))
   const rules = { apps: ['Visual Studio Code'], sites: ['GitHub'] }
+  const today = getToday()
   startSampler(db, rules, 300)
 
   // Set app user model id for windows
