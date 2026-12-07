@@ -7,7 +7,7 @@ export function createTray(icon, mainWindow){
         {
             label: 'Otworz WorkTracer',
             click: () => {
-                
+                mainWindow.show()
             }
         },
         {
