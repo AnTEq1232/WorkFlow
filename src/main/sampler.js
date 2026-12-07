@@ -1,7 +1,7 @@
 import activeWindow from "active-win";
 import { powerMonitor } from "electron";
 import { classify } from '../core/classify.js'
-import { getToday } from "../core/data.js";
+import { getToday } from "../core/date.js";
 
 export function startSampler(db, rules, idleLimitSeconds){
     setInterval(async () => {
@@ -20,7 +20,6 @@ export function startSampler(db, rules, idleLimitSeconds){
         )
         if (label){
             db.addSeconds(today, label, 5)
-            console.log(db.getDay(today))
         }
 
 

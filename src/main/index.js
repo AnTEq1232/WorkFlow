@@ -1,12 +1,11 @@
-import { app, shell, BrowserWindow, ipcMain, powerMonitor } from 'electron'
+import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import activeWindow from 'active-win'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
 import { createTray } from './tray.js'
-import { getToday } from '../core/data.js'
+import { getToday } from '../core/date.js'
 
 let isQuitting = false
 
