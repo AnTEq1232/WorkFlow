@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import activeWindow from 'active-win'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
+import { createTray } from './tray.js'
 
 function createWindow() {
   // Create the browser window.
@@ -36,6 +37,8 @@ function createWindow() {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  return mainWindow
 }
 
 // This method will be called when Electron has finished
@@ -58,7 +61,8 @@ app.whenReady().then(() => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
-  createWindow()
+  const mainWindow = createWindow()
+  createTray(icon, mainWindow)
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
