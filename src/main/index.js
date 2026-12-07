@@ -5,6 +5,9 @@ import icon from '../../resources/icon.png?asset'
 import activeWindow from 'active-win'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
+import { createTray } from './tray.js'
+
+let isQuitting = false
 
 function createWindow() {
   // Create the browser window.
@@ -36,6 +39,8 @@ function createWindow() {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  return mainWindow
 }
 
 // This method will be called when Electron has finished
@@ -55,10 +60,22 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
+  app.on('before-quit', () => {
+    isQuitting = true
+  })
+
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
-  createWindow()
+  const mainWindow = createWindow()
+  createTray(icon, mainWindow)
+
+  mainWindow.on('close', (event) => {
+    if(!isQuitting){
+      event.preventDefault()
+      mainWindow.hide()
+    }
+  })
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
@@ -70,6 +87,7 @@ app.whenReady().then(() => {
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
