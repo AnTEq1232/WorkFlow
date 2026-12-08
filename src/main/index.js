@@ -50,9 +50,11 @@ app.whenReady().then(() => {
 
   const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
   ipcMain.handle('get-today', () => db.getDay(getToday()))
-  const rules = { apps: ['Visual Studio Code'], sites: ['GitHub'] }
+  ipcMain.handle('get-rules', () => db.getRules())
+  ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
+  ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
   const today = getToday()
-  startSampler(db, rules, 300)
+  startSampler(db, db.getRules(), 300)
 
   // Set app user model id for windows
   // Default open or close DevTools by F12 in development
