@@ -1,6 +1,6 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
-import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler } from './sampler.js'
@@ -53,8 +53,7 @@ app.whenReady().then(() => {
   ipcMain.handle('get-rules', () => db.getRules())
   ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
   ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
-  const today = getToday()
-  startSampler(db, db.getRules(), 300)
+  startSampler(db, 300)
 
   // Set app user model id for windows
   // Default open or close DevTools by F12 in development
