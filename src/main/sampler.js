@@ -20,7 +20,6 @@ export function startSampler(db, idleLimitSeconds){
             idleSeconds,
             idleLimitSeconds
         )
-        console.log('DEBUG label:', label, '| idle:', idleSeconds, '| rules:', rules.apps)
         if (label){
             db.addSeconds(today, label, 5)
         }
