@@ -25,4 +25,32 @@ describe('db', () => {
             { day: '2026-12-09', label: 'Visual Studio Code', seconds: 5 }
         ])
     })
+
+    it("Dodawanie nowych regul", () => {
+        const db = createDb(':memory:')
+        db.addRule('apps', 'Visual Studio Code')
+        db.addRule('apps', 'Cloude')
+        db.addRule('sites', 'GitHub')
+        db.addRule('sites', 'electronjs')
+        expect(db.getRules()).toEqual({ apps: ['Visual Studio Code', 'Cloude'], sites: ['GitHub', 'electronjs']})
+    })
+
+    it("Pusta baza regul", () => {
+        const db = createDb(':memory:')
+        expect(db.getRules()).toEqual({ apps: [], sites: []})
+    })
+
+    it("Powtarzajca sie aplikacja", () => {
+        const db = createDb(':memory:')
+        db.addRule('apps', 'Visual Studio Code')
+        db.addRule('apps', 'Visual Studio Code')
+        expect(db.getRules()).toEqual({ apps: ['Visual Studio Code'], sites: []})
+    })
+
+    it("Usuwanie regul", () => {
+        const db = createDb(':memory:')
+        db.addRule('apps', 'Visual Studio Code')
+        db.removeRule('apps', 'Visual Studio Code')
+        expect(db.getRules()).toEqual({ apps: [], sites: []})
+    })
 })

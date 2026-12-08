@@ -6,14 +6,18 @@ export function createDb(filename) {
   const db = new Database(filename)
 
   // Tabela: dla każdej pary (dzień, nazwa) trzymamy sumę sekund.
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS usage (
-      day TEXT NOT NULL,
-      label TEXT NOT NULL,
-      seconds INTEGER NOT NULL,
-      PRIMARY KEY (day, label)
-    )
-  `)
+  db.exec(`CREATE TABLE IF NOT EXISTS usage (
+            day TEXT NOT NULL,
+            label TEXT NOT NULL,
+            seconds INTEGER NOT NULL,
+            PRIMARY KEY (day, label)
+          )`)
+
+  db.exec(`CREATE TABLE IF NOT EXISTS rules (
+            kind TEXT NOT NULL,
+            value TEXT NOT NULL,
+            PRIMARY KEY (kind, value)
+          )`)
 
   return {
     // Dodaje sekundy. Jeśli wpis dla tego dnia i nazwy już jest, zwiększa jego sumę.
@@ -31,6 +35,23 @@ export function createDb(filename) {
 
     getRange(from, to){
       return db.prepare('SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label').all(from,to)
+    },
+
+    getRules(){
+      const rows = db.prepare('SELECT kind, value FROM rules').all()
+      const result = { apps: [], sites: []}
+      for (const row of rows){
+        result[row.kind].push(row.value)
+      }
+      return result
+    },
+
+    addRule(kind,value){
+      return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind,value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
+    },
+
+    removeRule(kind,value){
+      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind,value)
     }
   }
 }
