@@ -4,7 +4,10 @@ import { ipcRenderer } from 'electron'
 
 // Custom APIs for renderer
 const api = {
-  getToday: () => ipcRenderer.invoke('get-today')
+  getToday: () => ipcRenderer.invoke('get-today'),
+  getRules: () => ipcRenderer.invoke('get-rules'),
+  addRule: (kind, value) => ipcRenderer.invoke('add-rule', kind, value),
+  removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

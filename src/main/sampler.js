@@ -3,13 +3,15 @@ import { powerMonitor } from "electron";
 import { classify } from '../core/classify.js'
 import { getToday } from "../core/date.js";
 
-export function startSampler(db, rules, idleLimitSeconds){
+export function startSampler(db, idleLimitSeconds){
     setInterval(async () => {
         const okno = await activeWindow()
         const today = getToday()
+        const rules = db.getRules()
         if(!okno){
             return
         }
+        console.log(okno.owner.name, ' | ', okno.title)
         const idleSeconds = powerMonitor.getSystemIdleTime()
 
         const label = classify(
