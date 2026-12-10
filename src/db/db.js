@@ -52,6 +52,6 @@ export function createDb(filename) {
 
     removeRule(kind,value){
       return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind,value)
-    }
+    },
   }
 }

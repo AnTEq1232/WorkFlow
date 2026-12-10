@@ -53,6 +53,7 @@ app.whenReady().then(() => {
   ipcMain.handle('get-rules', () => db.getRules())
   ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
   ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
+  ipcMain.handle('get-range', (event, from, to) => db.getRange(from, to))
   startSampler(db, 300)
 
   // Set app user model id for windows
