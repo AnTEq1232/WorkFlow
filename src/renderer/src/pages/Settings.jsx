@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 function Settings(){
     const [rules, setRules] = useState({ apps: [], sites: [] })
+    const [text, setText] = useState('')
+    const [kind, setKind] = useState('apps')
     const load = () => window.api.getRules().then(setRules)
     useEffect(() => {
         load()
@@ -11,9 +13,32 @@ function Settings(){
         window.api.removeRule(kind, value).then(load)
     }
 
+    function handleAdd(){
+        const clean = text.trim()
+        if (clean === '') {
+            return
+        }
+        window.api.addRule(kind, clean).then(load)
+        setText('')
+    }
+
     return (
         <div>
             <h1>Ustawienia</h1>
+
+            <div>
+                <input
+                    type="text"
+                    placeholder="Nazwa programu lub fragment tytulu strony"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                />
+                <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                    <option value="apps">Program</option>
+                    <option value="sites">Strona</option>
+                </select>
+                <button type="button" onClick={handleAdd}>Dodaj zasade</button>
+            </div>
 
             <h2>Programy</h2>
             <ul>
