@@ -13,3 +13,16 @@ export function getLastDays(n, from = new Date()) {
     }
     return days
 }
+
+export function getFormatDay(date= new Date()){
+    const opcje = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    }
+
+    const dayFormat = date.toLocaleDateString('pl-PL', opcje)
+
+    return dayFormat
+}

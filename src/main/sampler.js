@@ -3,6 +3,12 @@ import { powerMonitor } from "electron";
 import { classify } from '../core/classify.js'
 import { getToday } from "../core/date.js";
 
+let lastActivity = null
+
+export function getLastActivity(){
+    return lastActivity
+}
+
 export function startSampler(db, idleLimitSeconds){
     setInterval(async () => {
         const okno = await activeWindow()
@@ -21,6 +27,7 @@ export function startSampler(db, idleLimitSeconds){
         )
         if (label){
             db.addSeconds(today, label, 5)
+            lastActivity = { label, at: Date.now() }
         }
 
 

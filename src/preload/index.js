@@ -8,6 +8,7 @@ const api = {
   getRules: () => ipcRenderer.invoke('get-rules'),
   addRule: (kind, value) => ipcRenderer.invoke('add-rule', kind, value),
   getRange: (from, to) => ipcRenderer.invoke('get-range', from, to),
+  getLastActivity: () => ipcRenderer.invoke('get-last-activity'),
   removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value)
 }
 
