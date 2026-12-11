@@ -7,6 +7,7 @@ const api = {
   getToday: () => ipcRenderer.invoke('get-today'),
   getRules: () => ipcRenderer.invoke('get-rules'),
   addRule: (kind, value) => ipcRenderer.invoke('add-rule', kind, value),
+  getRange: (from, to) => ipcRenderer.invoke('get-range', from, to),
   removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value)
 }
 
