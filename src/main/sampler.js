@@ -11,7 +11,6 @@ export function startSampler(db, idleLimitSeconds){
         if(!okno){
             return
         }
-        console.log(okno.owner.name, ' | ', okno.title)
         const idleSeconds = powerMonitor.getSystemIdleTime()
 
         const label = classify(
