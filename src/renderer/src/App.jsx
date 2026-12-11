@@ -8,14 +8,24 @@ function App() {
   const [page, setPage] = useState('today')
 
   return (
-    <>
-      <button onClick={() => setPage('today')}>Dziś</button>
-      <button onClick={() => setPage('week')}>Tydzień</button>
-      <button onClick={() => setPage('settings')}>Ustawienia</button>
-      {page === 'today' && <Today />}
-      {page === 'settings' && <Settings />}
-      {page === 'week' && <Week />}
-    </>
+    <div className='app'>
+      <aside className='sidebar'>
+        <div className='logo'>
+          <span className='logo-mark'>W</span>
+          <span className='logo-name'>WorkTracker</span>
+        </div>
+        <nav className='nav'>
+          <button className={page === 'today' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('today')}>Dziś</button>
+          <button className={page === 'week' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('week')}>Tydzień</button>
+          <button className={page === 'settings' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('settings')}>Ustawienia</button>
+        </nav>
+      </aside>
+      <main className='main'>
+        {page === 'today' && <Today />}
+        {page === 'settings' && <Settings />}
+        {page === 'week' && <Week />}
+      </main>
+    </div>
   )
 
 }
