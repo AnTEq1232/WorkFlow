@@ -1,5 +1,3 @@
-import Versions from './components/Versions'
-import electronLogo from './assets/electron.svg'
 import { useEffect, useState } from 'react'
 import Today from './pages/Today'
 import Settings from './pages/Settings'
