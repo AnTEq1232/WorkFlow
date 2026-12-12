@@ -9,6 +9,8 @@
   --sidebar-muted: #9CA3AF;
   --danger: #DC2626;   
   --danger-soft: #FEF2F2;
+  --chart-bar: #C7D2FE;
+  --chart-bar-empty: #E5E7EB;
 }
 
 * {

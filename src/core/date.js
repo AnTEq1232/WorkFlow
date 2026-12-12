@@ -28,16 +28,7 @@ export function getFormatDay(date= new Date()){
 }
 
 export function getCurrentWeekRange(date = new Date()) {
-  const formatDate = (d) => {
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-
-    return `${day}-${month}-${year}`;
-  };
-
-  // getDay() zwraca: 0 dla niedzieli, 1 dla poniedziałku, ..., 6 dla soboty
-  // Zamieniamy na: 0 dla poniedziałku, 1 dla wtorku, ..., 6 dla niedzieli
+  // 0 = poniedziałek, 1 = wtorek, ..., 6 = niedziela
   const dayOfWeek = (date.getDay() + 6) % 7;
 
   const monday = new Date(date);
@@ -46,5 +37,20 @@ export function getCurrentWeekRange(date = new Date()) {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
 
-  return `od ${formatDate(monday)} do ${formatDate(sunday)}`;
+  const mondayDay = monday.getDate();
+  const sundayDay = sunday.getDate();
+
+  // Wyciągamy odmienioną nazwę miesiąca ("grudnia", "listopada", "stycznia")
+  const getPolishMonth = (d) =>
+    d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }).split(' ')[1];
+
+  const mondayMonth = getPolishMonth(monday);
+  const sundayMonth = getPolishMonth(sunday);
+
+  if (mondayMonth === sundayMonth) {
+    return `ostatnie 7 dni: ${mondayDay}–${sundayDay} ${sundayMonth}`;
+  }
+
+  return `ostatnie 7 dni: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`;
 }
+
