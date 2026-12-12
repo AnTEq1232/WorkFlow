@@ -26,3 +26,25 @@ export function getFormatDay(date= new Date()){
 
     return dayFormat
 }
+
+export function getCurrentWeekRange(date = new Date()) {
+  const formatDate = (d) => {
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
+
+  // getDay() zwraca: 0 dla niedzieli, 1 dla poniedziałku, ..., 6 dla soboty
+  // Zamieniamy na: 0 dla poniedziałku, 1 dla wtorku, ..., 6 dla niedzieli
+  const dayOfWeek = (date.getDay() + 6) % 7;
+
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - dayOfWeek);
+
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  return `od ${formatDate(monday)} do ${formatDate(sunday)}`;
+}

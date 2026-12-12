@@ -16,18 +16,27 @@ function Week() {
     const total = data.reduce((sum, item) => sum + item.seconds, 0)
 
     return (
-        <div>
-            <h1>Tydzień</h1>
-            <h2>Razem: {toHours(total)}</h2>
-            <ul>
-                {data.map((item) => (
-                    <li key={item.day}>
-                        {item.day}: {toHours(item.seconds)}
-                    </li>
-                ))}
-            </ul>
+        <div className="page">
+            <header className="page-header">
+                <h1>Tydzień</h1>
+                <p></p>
+            </header>
         </div>
     )
+
+    // return (
+    //     <div>
+    //         <h1>Tydzień</h1>
+    //         <h2>Razem: {toHours(total)}</h2>
+    //         <ul>
+    //             {data.map((item) => (
+    //                 <li key={item.day}>
+    //                     {item.day}: {toHours(item.seconds)}
+    //                 </li>
+    //             ))}
+    //         </ul>
+    //     </div>
+    // )
 }
 
 export default Week
