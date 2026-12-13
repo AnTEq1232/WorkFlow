@@ -16,6 +16,7 @@
 - [ ] Week screen: per-program split
 - [ ] Settings: helper dropdown with recently detected windows
 - [ ] Settings: idle threshold setting (now hardcoded to 300 s)
+- [ ] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
 - [ ] Browser extension (Brave) that sends the active tab URL to the app
       (`active-win` returns `url` only on macOS, so on Windows we need our own extension;
       titles like `... · user/repo – Brave` do not contain the site name, so rules like "GitHub" miss them)
@@ -33,7 +34,9 @@
 
 ## Release
 
-- [ ] Autostart with Windows
+- [x] Autostart with Windows (always on in the installed app)
+- [ ] Settings: toggle "Uruchamiaj z Windows" (design in Figma first, then `app.setLoginItemSettings`)
+- [ ] Start hidden in the tray when launched by autostart
 - [ ] Installer (electron-builder)
 - [ ] Edge cases: midnight, sleep/resume, empty list, app restart
 - [ ] Final README in English (screenshots, how site matching by window title works)

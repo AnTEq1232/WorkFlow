@@ -58,6 +58,11 @@ app.whenReady().then(() => {
   ipcMain.handle('clear-recent-windows', () => clearRecentWindows())
   startSampler(db, 300)
 
+  // Start with Windows (installed app only, not in dev)
+  if (!is.dev) {
+    app.setLoginItemSettings({ openAtLogin: true })
+  }
+
   // Set app user model id for windows
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
