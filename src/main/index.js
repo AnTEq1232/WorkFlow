@@ -3,7 +3,7 @@ import { join } from 'path'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
-import { startSampler, getLastActivity } from './sampler.js'
+import { startSampler, getLastActivity, getRecentWindows } from './sampler.js'
 import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
 
@@ -54,6 +54,7 @@ app.whenReady().then(() => {
   ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
   ipcMain.handle('get-range', (event, from, to) => db.getRange(from, to))
   ipcMain.handle('get-last-activity', () => getLastActivity())
+  ipcMain.handle('get-recent-windows', () => getRecentWindows())
   startSampler(db, 300)
 
   // Set app user model id for windows

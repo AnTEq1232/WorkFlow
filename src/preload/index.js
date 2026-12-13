@@ -9,7 +9,8 @@ const api = {
   addRule: (kind, value) => ipcRenderer.invoke('add-rule', kind, value),
   getRange: (from, to) => ipcRenderer.invoke('get-range', from, to),
   getLastActivity: () => ipcRenderer.invoke('get-last-activity'),
-  removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value)
+  removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value),
+  getRecentWindows: () => ipcRenderer.invoke('get-recent-windows')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
