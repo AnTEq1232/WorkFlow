@@ -53,3 +53,19 @@ export function getCurrentWeekRange(date = new Date()) {
 
   return `ostatnie 7 dni: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
 }
+
+export function getWeekDays(date = new Date()) {
+  const dayOfWeek = (date.getDay() + 6) % 7
+  const monday = new Date(date)
+  monday.setDate(date.getDate() - dayOfWeek)
+
+  // 2. Zbuduj 7 dni od poniedziałku i 3. Zamień każdą datę na tekst RRRR-MM-DD
+  const days = []
+  for (let i = 0; i <= 6; i++) {
+    const d = new Date(monday)
+    d.setDate(monday.getDate() + i)
+    days.push(d.toLocaleDateString('sv-SE'))
+  }
+
+  return days
+}
