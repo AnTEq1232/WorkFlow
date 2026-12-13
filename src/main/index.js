@@ -3,12 +3,7 @@ import { join } from 'path'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
-import {
-  startSampler,
-  getLastActivity,
-  getRecentWindows,
-  clearRecentWindows
-} from './sampler.js'
+import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
 import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
 
