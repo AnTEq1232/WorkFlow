@@ -8,6 +8,7 @@ import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
 
 let isQuitting = false
+let mainWindow = null
 
 function createWindow() {
   // Create the browser window.
@@ -48,54 +49,66 @@ if (is.dev) {
   app.setPath('userData', join(app.getPath('appData'), 'workflow-dev'))
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
-  const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
-  ipcMain.handle('get-today', () => db.getDay(getToday()))
-  ipcMain.handle('get-rules', () => db.getRules())
-  ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
-  ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
-  ipcMain.handle('get-range', (event, from, to) => db.getRange(from, to))
-  ipcMain.handle('get-last-activity', () => getLastActivity())
-  ipcMain.handle('get-recent-windows', () => getRecentWindows())
-  ipcMain.handle('clear-recent-windows', () => clearRecentWindows())
-  startSampler(db, 300)
+const gotLock = app.requestSingleInstanceLock()
 
-  // Start with Windows (installed app only, not in dev)
-  if (!is.dev) {
-    app.setLoginItemSettings({ openAtLogin: true })
-  }
-
-  // Set app user model id for windows
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
-  })
-
-  app.on('before-quit', () => {
-    isQuitting = true
-  })
-
-  const mainWindow = createWindow()
-  createTray(icon, mainWindow)
-
-  mainWindow.on('close', (event) => {
-    if (!isQuitting) {
-      event.preventDefault()
-      mainWindow.hide()
+if (!gotLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) {
+        mainWindow.restore()
+      }
+      mainWindow.show()
+      mainWindow.focus()
     }
   })
+  app.whenReady().then(() => {
+    const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
+    ipcMain.handle('get-today', () => db.getDay(getToday()))
+    ipcMain.handle('get-rules', () => db.getRules())
+    ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
+    ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
+    ipcMain.handle('get-range', (event, from, to) => db.getRange(from, to))
+    ipcMain.handle('get-last-activity', () => getLastActivity())
+    ipcMain.handle('get-recent-windows', () => getRecentWindows())
+    ipcMain.handle('clear-recent-windows', () => clearRecentWindows())
+    startSampler(db, 300)
 
-  app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    // Start with Windows (installed app only, not in dev)
+    if (!is.dev) {
+      app.setLoginItemSettings({ openAtLogin: true })
+    }
+
+    // Set app user model id for windows
+    // Default open or close DevTools by F12 in development
+    // and ignore CommandOrControl + R in production.
+    // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
+    app.on('browser-window-created', (_, window) => {
+      optimizer.watchWindowShortcuts(window)
+    })
+
+    app.on('before-quit', () => {
+      isQuitting = true
+    })
+
+    mainWindow = createWindow()
+    createTray(icon, mainWindow)
+
+    mainWindow.on('close', (event) => {
+      if (!isQuitting) {
+        event.preventDefault()
+        mainWindow.hide()
+      }
+    })
+
+    app.on('activate', function () {
+      // On macOS it's common to re-create a window in the app when the
+      // dock icon is clicked and there are no other windows open.
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
   })
-})
+}
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
