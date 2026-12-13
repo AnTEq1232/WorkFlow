@@ -43,6 +43,11 @@ function createWindow() {
   return mainWindow
 }
 
+// Dev uses its own data folder, so it can run next to the installed app
+if (is.dev) {
+  app.setPath('userData', join(app.getPath('appData'), 'workflow-dev'))
+}
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.

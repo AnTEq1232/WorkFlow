@@ -37,6 +37,7 @@
 - [x] Autostart with Windows (always on in the installed app)
 - [ ] Settings: toggle "Uruchamiaj z Windows" (design in Figma first, then `app.setLoginItemSettings`)
 - [ ] Start hidden in the tray when launched by autostart
+- [ ] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
 - [ ] Installer (electron-builder)
 - [ ] Edge cases: midnight, sleep/resume, empty list, app restart
 - [ ] Final README in English (screenshots, how site matching by window title works)
