@@ -11,7 +11,7 @@ function App() {
       <aside className="sidebar">
         <div className="logo">
           <span className="logo-mark">W</span>
-          <span className="logo-name">WorkTracker</span>
+          <span className="logo-name">WorkFlow</span>
         </div>
         <nav className="nav">
           <button
