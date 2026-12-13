@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 
 // Tworzy bazę i zwraca funkcje do pracy z nią.
 // filename to ścieżka do pliku bazy albo ':memory:' (baza tylko w pamięci, do testów).
+const KINDS = ['apps', 'sites']
 export function createDb(filename) {
   const db = new Database(filename)
 
@@ -33,25 +34,31 @@ export function createDb(filename) {
       return db.prepare('SELECT label, seconds FROM usage WHERE day = ?').all(day)
     },
 
-    getRange(from, to){
-      return db.prepare('SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label').all(from,to)
+    getRange(from, to) {
+      return db
+        .prepare(
+          'SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label'
+        )
+        .all(from, to)
     },
 
-    getRules(){
+    getRules() {
       const rows = db.prepare('SELECT kind, value FROM rules').all()
-      const result = { apps: [], sites: []}
-      for (const row of rows){
+      const result = { apps: [], sites: [] }
+      for (const row of rows) {
         result[row.kind].push(row.value)
       }
       return result
     },
 
-    addRule(kind,value){
-      return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind,value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
+    addRule(kind, value) {
+      if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind, value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
     },
 
-    removeRule(kind,value){
-      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind,value)
-    },
+    removeRule(kind, value) {
+      if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+    }
   }
 }

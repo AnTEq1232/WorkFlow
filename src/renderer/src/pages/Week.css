@@ -1,40 +1,41 @@
 .chart {
-    display: flex;
-    gap: 12px;
-    height: 220px;
+  display: flex;
+  gap: 12px;
+  height: 220px;
 }
 
 .chart-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .chart-track {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: flex-end;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
 }
 
 .chart-bar {
-    width: 100%;
-    background: var(--chart-bar);
-    border-radius: 6px 6px 0 0;
-    min-height: 4px;
+  width: 100%;
+  background: var(--chart-bar);
+  border-radius: 6px 6px 0 0;
+  min-height: 4px;
 }
 
 .chart-bar.today {
-    background: var(--accent);
+  background: var(--accent);
 }
 
 .chart-bar.empty {
-    background: var(--chart-bar-empty);
+  background: var(--chart-bar-empty);
 }
 
-.chart-hours, .chart-day {
-    font-size: 12px;
-    color: var(--muted);
+.chart-hours,
+.chart-day {
+  font-size: 12px;
+  color: var(--muted);
 }
