@@ -1,20 +1,127 @@
+/* Card header with caption (Figma: Card / Ostatnio wykryte okna) */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card-head h2 {
+  margin-bottom: 0;
+}
+
+.card-head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-caption {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-hint {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.empty-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.recent-list,
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Recently detected windows */
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.recent-program {
+  flex-shrink: 0;
+  width: 130px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.recent-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-secondary,
+.badge-added {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.btn-secondary {
+  background: #eef2ff;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.badge-added {
+  background: var(--border);
+  color: var(--muted);
+}
+
+/* Add rule form */
 .rule-form {
   display: flex;
   gap: 12px;
 }
 
+.rule-form input,
+.rule-form select,
+.rule-form .btn-primary {
+  height: 40px;
+}
+
 .rule-form input {
   flex: 1;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 14px;
   font-family: inherit;
 }
 
 .rule-form select {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
+  width: 140px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
   background: var(--surface);
   font-size: 14px;
@@ -28,40 +135,72 @@
 }
 
 .btn-primary {
-  padding: 10px 16px;
+  padding: 0 20px;
   border: none;
   border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
 }
 
-.btn-danger {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--danger-soft);
-  color: var(--danger);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+/* Programs and sites side by side */
+.rule-lists {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
 }
 
-.card ul {
-  list-style: none;
-  padding: 0;
+.rule-lists .card {
+  flex: 1;
+  min-width: 0;
 }
 
 .rule-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border-radius: 8px;
 }
 
-.rule-row:last-child {
-  border-bottom: none;
+.rule-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-danger {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  padding: 5px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

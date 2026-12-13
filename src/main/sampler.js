@@ -18,6 +18,10 @@ export function getRecentWindows() {
   return recent
 }
 
+export function clearRecentWindows() {
+  recent = []
+}
+
 export function startSampler(db, idleLimitSeconds) {
   setInterval(async () => {
     const okno = await activeWindow()

@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
+import { isCovered } from '../../../core/recentWindows'
 import './Settings.css'
 
 function Settings() {
   const [rules, setRules] = useState({ apps: [], sites: [] })
   const [text, setText] = useState('')
   const [kind, setKind] = useState('apps')
+  const [recent, setRecent] = useState([])
   const load = () => window.api.getRules().then(setRules)
+  const loadRecent = () => window.api.getRecentWindows().then(setRecent)
+
   useEffect(() => {
     load()
+  }, [])
+
+  useEffect(() => {
+    loadRecent()
+    const id = setInterval(loadRecent, 2000)
+    return () => clearInterval(id)
   }, [])
 
   function handleRemove(kind, value) {
@@ -23,18 +33,82 @@ function Settings() {
     setText('')
   }
 
+  function handleClearRecent() {
+    window.api.clearRecentWindows().then(loadRecent)
+  }
+
+  function handlePick(pickedKind, value) {
+    setKind(pickedKind)
+    setText(value)
+  }
+
   return (
     <div className="page">
       <header className="page-header">
         <h1>Ustawienia</h1>
-        <p>Wybierz program i strony, które mają być liczone</p>
+        <p>Wybierz programy i strony, które mają być liczone</p>
       </header>
+
+      <div className="card">
+        <div className="card-head">
+          <h2>Ostatnio wykryte okna</h2>
+          <div className="card-head-right">
+            <span className="card-caption">ostatnie 20, odświeża się na bieżąco</span>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleClearRecent}
+              disabled={recent.length === 0}
+            >
+              Wyczyść
+            </button>
+          </div>
+        </div>
+        {recent.length === 0 ? (
+          <p className="empty-note">Brak wykrytych okien, popracuj chwilę.</p>
+        ) : (
+          <ul className="recent-list">
+            {recent.map((item) => (
+              <li key={`${item.processName}|${item.title}`} className="recent-row">
+                <span className="recent-program">{item.processName}</span>
+                <span className="recent-title">{item.title}</span>
+                <div className="recent-actions">
+                  {isCovered(item, rules) ? (
+                    <span className="badge-added">dodane</span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => handlePick('apps', item.processName)}
+                      >
+                        Program
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => handlePick('sites', item.title)}
+                      >
+                        Strona
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="card-hint">
+          Kliknij „Program” lub „Strona”, skróć tekst w formularzu poniżej i dodaj regułę.
+        </p>
+      </div>
+
       <div className="card">
         <h2>Dodaj regułę</h2>
         <div className="rule-form">
           <input
             type="text"
-            placeholder="Nazwa programu lub fragment tytulu strony"
+            placeholder="Nazwa programu lub fragment tytułu strony"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
@@ -43,35 +117,41 @@ function Settings() {
             <option value="sites">Strona</option>
           </select>
           <button type="button" onClick={handleAdd} className="btn-primary">
-            Dodaj zasade
+            Dodaj
           </button>
         </div>
+        <p className="card-hint">
+          Program: nazwa z okna (np. notepad.exe). Strona: fragment tytułu okna (np. GitHub).
+        </p>
       </div>
-      <div className="card">
-        <h2>Programy</h2>
-        <ul>
-          {rules.apps.map((app) => (
-            <li key={app} className="rule-row">
-              {app}
-              <button className="btn-danger" onClick={() => handleRemove('apps', app)}>
-                Usuń
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="card">
-        <h2>Strony</h2>
-        <ul>
-          {rules.sites.map((site) => (
-            <li key={site} className="rule-row">
-              {site}
-              <button className="btn-danger" onClick={() => handleRemove('sites', site)}>
-                Usuń
-              </button>
-            </li>
-          ))}
-        </ul>
+
+      <div className="rule-lists">
+        <div className="card">
+          <h2>Programy</h2>
+          <ul className="rule-list">
+            {rules.apps.map((app) => (
+              <li key={app} className="rule-row">
+                <span className="rule-name">{app}</span>
+                <button className="btn-danger" onClick={() => handleRemove('apps', app)}>
+                  Usuń
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="card">
+          <h2>Strony</h2>
+          <ul className="rule-list">
+            {rules.sites.map((site) => (
+              <li key={site} className="rule-row">
+                <span className="rule-name">{site}</span>
+                <button className="btn-danger" onClick={() => handleRemove('sites', site)}>
+                  Usuń
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   )
