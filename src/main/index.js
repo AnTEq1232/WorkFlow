@@ -69,9 +69,6 @@ app.whenReady().then(() => {
     isQuitting = true
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
-
   const mainWindow = createWindow()
   createTray(icon, mainWindow)
 
