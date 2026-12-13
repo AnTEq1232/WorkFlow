@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import './Settings.css'
 
 function Settings(){
     const [rules, setRules] = useState({ apps: [], sites: [] })
@@ -23,42 +24,49 @@ function Settings(){
     }
 
     return (
-        <div>
-            <h1>Ustawienia</h1>
-
-            <div>
-                <input
-                    type="text"
-                    placeholder="Nazwa programu lub fragment tytulu strony"
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                />
-                <select value={kind} onChange={(e) => setKind(e.target.value)}>
-                    <option value="apps">Program</option>
-                    <option value="sites">Strona</option>
-                </select>
-                <button type="button" onClick={handleAdd}>Dodaj zasade</button>
+        <div className="page">
+            <header className="page-header">
+                <h1>Ustawienia</h1>
+                <p>Wybierz program i strony, które mają być liczone</p>
+            </header>
+            <div className="card">
+                <h2>Dodaj regułę</h2>
+                <div className="rule-form">
+                    <input
+                        type="text"
+                        placeholder="Nazwa programu lub fragment tytulu strony"
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        />
+                    <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                        <option value="apps">Program</option>
+                        <option value="sites">Strona</option>
+                    </select>
+                    <button type="button" onClick={handleAdd} className="btn-primary">Dodaj zasade</button>
+                </div>
             </div>
-
-            <h2>Programy</h2>
-            <ul>
-                {rules.apps.map((app) => (
-                    <li key={app}>
-                        {app}
-                        <button onClick={() => handleRemove('apps', app)}>Usuń</button>
-                    </li>
-                ))}
-            </ul>
-
-            <h2>Strony</h2>
-            <ul>
-                {rules.sites.map((site) => (
-                    <li key={site}>
-                        {site}
-                        <button onClick={() => handleRemove('sites', site)}>Usuń</button>
-                    </li>
-                ))}
-            </ul>
+            <div className="card">
+                <h2>Programy</h2>
+                <ul>
+                    {rules.apps.map((app) => (
+                        <li key={app} className="rule-row">
+                            {app}
+                            <button className="btn-danger" onClick={() => handleRemove('apps', app)}>Usuń</button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <div className="card">
+                <h2>Strony</h2>
+                <ul>
+                    {rules.sites.map((site) => (
+                        <li key={site} className="rule-row">
+                            {site}
+                            <button className="btn-danger" onClick={() => handleRemove('sites', site)}>Usuń</button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
         </div>
     )
 }

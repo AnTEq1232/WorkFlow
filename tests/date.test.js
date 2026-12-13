@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { getLastDays } from "../src/core/date.js"
+import { getLastDays, getFormatDay, getCurrentWeekRange } from "../src/core/date.js"
 
 describe('getLastDays', () => {
     it('zwraca n kolejnych dni konczacych sie na podanej dacie', () => {
@@ -14,3 +14,53 @@ describe('getLastDays', () => {
         ])
     })
 })
+
+describe('getFormaDay', () => {
+    it("Zwraca sformatowa date", () => {
+        const result = getFormatDay(new Date(2026, 11, 1))
+        expect(result).toBe('wtorek, 1 grudnia 2026')
+    })
+})
+
+describe('getCurrentWeekRange', () => {
+  it('zwraca ten sam przedział dla każdego dnia tego samego tygodnia (w obrębie jednego miesiąca)', () => {
+    const monday = new Date(2026, 11, 7);    // poniedziałek, 7 grudnia 2026
+    const tuesday = new Date(2026, 11, 8);   // wtorek, 8 grudnia 2026
+    const sunday = new Date(2026, 11, 13);   // niedziela, 13 grudnia 2026
+
+    const expected = 'ostatnie 7 dni: 7–13 grudnia';
+
+    expect(getCurrentWeekRange(monday)).toBe(expected);
+    expect(getCurrentWeekRange(tuesday)).toBe(expected);
+    expect(getCurrentWeekRange(sunday)).toBe(expected);
+  });
+
+  it('zmienia zakres na nowy tydzień w kolejny poniedziałek', () => {
+    const nextMonday = new Date(2026, 11, 14); // poniedziałek, 14 grudnia 2026
+
+    expect(getCurrentWeekRange(nextMonday)).toBe('ostatnie 7 dni: 14–20 grudnia');
+  });
+
+  it('wyświetla obie nazwy miesięcy, gdy tydzień jest na przełomie miesiąca lub roku', () => {
+    const turnOfMonth = new Date(2026, 11, 2);   // środa, 2 grudnia 2026 (tydzień 30 lis - 6 gru)
+    const newYearsEve = new Date(2026, 11, 31);  // czwartek, 31 grudnia 2026 (tydzień 28 gru - 3 sty)
+
+    expect(getCurrentWeekRange(turnOfMonth)).toBe('ostatnie 7 dni: 30 listopada–6 grudnia');
+    expect(getCurrentWeekRange(newYearsEve)).toBe('ostatnie 7 dni: 28 grudnia–3 stycznia');
+  });
+
+  it('nie modyfikuje oryginalnego obiektu Date przekazanego jako argument', () => {
+    const inputDate = new Date(2026, 11, 8);
+    const originalTimestamp = inputDate.getTime();
+
+    getCurrentWeekRange(inputDate);
+
+    expect(inputDate.getTime()).toBe(originalTimestamp);
+  });
+
+  it('używa dzisiejszej daty, gdy nie przekazano żadnego argumentu', () => {
+    const result = getCurrentWeekRange();
+
+    expect(result).toMatch(/^ostatnie 7 dni: \d{1,2}( [a-ząćęłńóśźż]+)?–\d{1,2} [a-ząćęłńóśźż]+$/);
+  });
+});
