@@ -19,22 +19,6 @@
   - [ ] Stage 3: Settings card "Browser extension" with install steps (Brave: load unpacked) and connection status
   - [ ] Decide distribution: load unpacked (free, manual) vs. publish in a store (one click, needs developer account)
 
-## Cleanup
-
-- [x] Validate `kind` in IPC/DB (`getRules` throws on a bad kind)
-- [x] Remove the template `ping` handler from `src/main/index.js`
-- [x] Prettier / unified code style
-- [x] `.gitattributes` to stop CRLF noise in `git status`
-
-## Release
-
-- [x] Autostart with Windows (always on in the installed app)
-- [x] Start hidden in the tray when launched by autostart
-- [x] Installer (electron-builder)
-- [ ] Edge cases: midnight, sleep/resume, empty list, app restart
-- [ ] Final README in English (screenshots, how site matching by window title works)
-- [x] package.json: author, homepage
-
 ## Later ideas
 
 - [ ] Money: hourly rates and earnings
