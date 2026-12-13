@@ -9,6 +9,7 @@ import { getToday } from '../core/date.js'
 
 let isQuitting = false
 let mainWindow = null
+const startHidden = process.argv.includes('--hidden')
 
 function createWindow() {
   // Create the browser window.
@@ -25,7 +26,9 @@ function createWindow() {
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    if (!startHidden) {
+      mainWindow.show()
+    }
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -77,7 +80,7 @@ if (!gotLock) {
 
     // Start with Windows (installed app only, not in dev)
     if (!is.dev) {
-      app.setLoginItemSettings({ openAtLogin: true })
+      app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] })
     }
 
     // Set app user model id for windows
