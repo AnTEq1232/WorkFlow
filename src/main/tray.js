@@ -18,7 +18,7 @@ export function createTray(icon, mainWindow) {
     }
   ])
 
-  tray.setToolTip('WorkTracker')
+  tray.setToolTip('WorkFlow')
   tray.setContextMenu(menu)
   return tray
 }
