@@ -3,6 +3,7 @@ import { powerMonitor } from 'electron'
 import { classify } from '../core/classify.js'
 import { getToday } from '../core/date.js'
 import { addRecent } from '../core/recentWindows.js'
+import { getElapsedSeconds } from '../core/elapsed.js'
 
 let lastActivity = null
 let recent = []
@@ -23,7 +24,11 @@ export function clearRecentWindows() {
 }
 
 export function startSampler(db, idleLimitSeconds) {
+  let lastTick = null
   setInterval(async () => {
+    const now = Date.now()
+    const elapsed = getElapsedSeconds(lastTick, now)
+    lastTick = now
     const okno = await activeWindow()
     const today = getToday()
     const rules = db.getRules()
@@ -40,7 +45,7 @@ export function startSampler(db, idleLimitSeconds) {
       idleLimitSeconds
     )
     if (label) {
-      db.addSeconds(today, label, 5)
+      db.addSeconds(today, label, elapsed)
       lastActivity = { label, at: Date.now() }
     }
   }, 5000)
