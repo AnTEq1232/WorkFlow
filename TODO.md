@@ -9,6 +9,29 @@
 - [ ] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
 - [x] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
 
+## Version 1.1 plan
+
+- [ ] Stage A: foundation
+  - [ ] `settings` table in DB with `getSetting` / `setSetting` (tests)
+  - [ ] Rule alias (display name) migration
+  - [ ] Exact sample time (real elapsed time instead of fixed 5 s)
+- [ ] Stage B: settings and rules
+  - [ ] Idle threshold setting
+  - [ ] Autostart toggle
+  - [ ] Better site rules (several words, `*` wildcard, editing a rule, alias)
+  - [ ] Import rules from JSON and CSV
+  - [ ] Export CSV (rules only; dates + rules with a date range)
+- [ ] Stage C: goals and stats
+  - [ ] Daily goal (one goal for every day) on "Dziś" + notification
+  - [ ] Week: per-program chart + list
+  - [ ] Hours in the tray tooltip
+- [ ] Stage D: look (can move to 1.2)
+  - [ ] Dark theme following Windows
+  - [ ] First-run screen
+- [ ] Stage E: release
+  - [ ] GIF demo in README
+  - [ ] Version 1.1.0 + GitHub Release
+
 ## Next features
 
 - [ ] Browser extension (Brave) that sends the active tab URL to the app

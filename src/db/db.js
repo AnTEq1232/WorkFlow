@@ -20,6 +20,11 @@ export function createDb(filename) {
             PRIMARY KEY (kind, value)
           )`)
 
+  db.exec(`CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+          )`)
+
   return {
     // Dodaje sekundy. Jeśli wpis dla tego dnia i nazwy już jest, zwiększa jego sumę.
     addSeconds(day, label, seconds) {
@@ -59,6 +64,19 @@ export function createDb(filename) {
     removeRule(kind, value) {
       if (!KINDS.includes(kind)) throw new Error('Invalid kind')
       return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+    },
+
+    // Ustawienia: wartości są tekstem, liczby zamienia wywołujący (np. Number(...)).
+    getSetting(key, defaultValue) {
+      const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key)
+      return row ? row.value : defaultValue
+    },
+
+    setSetting(key, value) {
+      db.prepare(
+        `INSERT INTO settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+      ).run(key, String(value))
     }
   }
 }
