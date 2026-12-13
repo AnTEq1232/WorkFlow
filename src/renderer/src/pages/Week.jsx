@@ -1,81 +1,78 @@
-import { useEffect, useState } from "react"
-import { getLastDays, getCurrentWeekRange, getToday } from "../../../core/date"
-import { sumByDay } from "../../../core/sumByDay"
-import { toHours } from "../../../core/hours"
+import { useEffect, useState } from 'react'
+import { getLastDays, getCurrentWeekRange, getToday } from '../../../core/date'
+import { sumByDay } from '../../../core/sumByDay'
+import { toHours } from '../../../core/hours'
 import './Week.css'
 
 function Week() {
-    const [data, setData] = useState([])
+  const [data, setData] = useState([])
 
-    useEffect(() => {
-        const days = getLastDays(7)
-        window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
-            setData(sumByDay(rows, days))
-        })
-    }, [])
+  useEffect(() => {
+    const days = getLastDays(7)
+    window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
+      setData(sumByDay(rows, days))
+    })
+  }, [])
 
-    const total = data.reduce((sum, item) => sum + item.seconds, 0)
-    const max = Math.max(...data.map(d => d.seconds), 1)
-    const best = data.reduce((a, b) => (b.seconds > a.seconds ? b : a), data[0])
-    const hasBest = best && best.seconds > 0
-    const dayName = hasBest ? new Date(best.day).toLocaleDateString('pl-PL', { weekday: 'long' }) : ''
-    const bestLabel = hasBest ? dayName.charAt(0).toUpperCase() + dayName.slice(1) : '—'
+  const total = data.reduce((sum, item) => sum + item.seconds, 0)
+  const max = Math.max(...data.map((d) => d.seconds), 1)
+  const best = data.reduce((a, b) => (b.seconds > a.seconds ? b : a), data[0])
+  const hasBest = best && best.seconds > 0
+  const dayName = hasBest ? new Date(best.day).toLocaleDateString('pl-PL', { weekday: 'long' }) : ''
+  const bestLabel = hasBest ? dayName.charAt(0).toUpperCase() + dayName.slice(1) : '—'
 
-    const today = getToday()
-    const barClass = (item) => {
-        if (item.day === today) return 'chart-bar today'
-        if (item.seconds === 0) return 'chart-bar empty'
-        return 'chart-bar'
-    }
+  const today = getToday()
+  const barClass = (item) => {
+    if (item.day === today) return 'chart-bar today'
+    if (item.seconds === 0) return 'chart-bar empty'
+    return 'chart-bar'
+  }
 
-    return (
-        <div className="page">
-            <header className="page-header">
-                <h1>Tydzień</h1>
-                <p>{getCurrentWeekRange()}</p>
-            </header>
+  return (
+    <div className="page">
+      <header className="page-header">
+        <h1>Tydzień</h1>
+        <p>{getCurrentWeekRange()}</p>
+      </header>
 
-            <div className="stats">
-                <div className="stat-card">
-                    <span className="stat-label">Razem w tygodniu</span>
-                    <strong className="stat-value">{toHours(total)}</strong>
-                    <span className="stat-note">suma z 7 dni</span>
-                </div>
-                <div className="stat-card">
-                    <span className="stat-label">Średnio na dzień</span>
-                    <strong className="stat-value">{toHours(total / 7)}</strong>
-                    <span className="stat-note">liczone z wszystkich 7 dni</span>
-                </div>
-                <div className="stat-card">
-                    <span className="stat-label">Najlepszy dzień</span>
-                    <strong className="stat-value">
-                        {bestLabel}
-                    </strong>
-                    <span className="stat-note">{hasBest ? toHours(best.seconds) : 'brak danych'}</span>
-                </div>
-            </div>
-            <div className="card">
-                <h2>Godziny dzień po dniu</h2>
-                <div className="chart">
-                    {data.map((item) => (
-                        <div className="chart-col" key={item.day}>
-                            <span className="chart-hours">{toHours(item.seconds)}</span>
-                            <div className="chart-track">
-                                <div
-                                    className={barClass(item)}
-                                    style={{ height: `${item.seconds / max * 100}%` }}
-                                />
-                            </div>
-                            <span className="chart-day">
-                                {new Date(item.day).toLocaleDateString('pl-PL', { weekday: 'short' })}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+      <div className="stats">
+        <div className="stat-card">
+          <span className="stat-label">Razem w tygodniu</span>
+          <strong className="stat-value">{toHours(total)}</strong>
+          <span className="stat-note">suma z 7 dni</span>
         </div>
-    )
-
+        <div className="stat-card">
+          <span className="stat-label">Średnio na dzień</span>
+          <strong className="stat-value">{toHours(total / 7)}</strong>
+          <span className="stat-note">liczone z wszystkich 7 dni</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Najlepszy dzień</span>
+          <strong className="stat-value">{bestLabel}</strong>
+          <span className="stat-note">{hasBest ? toHours(best.seconds) : 'brak danych'}</span>
+        </div>
+      </div>
+      <div className="card">
+        <h2>Godziny dzień po dniu</h2>
+        <div className="chart">
+          {data.map((item) => (
+            <div className="chart-col" key={item.day}>
+              <span className="chart-hours">{toHours(item.seconds)}</span>
+              <div className="chart-track">
+                <div
+                  className={barClass(item)}
+                  style={{ height: `${(item.seconds / max) * 100}%` }}
+                />
+              </div>
+              <span className="chart-day">
+                {new Date(item.day).toLocaleDateString('pl-PL', { weekday: 'short' })}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default Week

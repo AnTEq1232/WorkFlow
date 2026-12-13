@@ -1,6 +1,7 @@
 # TODO
 
 ## In progress (branch `feature/styling`)
+
 - [x] "Ostatnia aktywnosc" tile on the Today screen
 - [ ] Today: stat value without wrapping (`white-space: nowrap`)
 - [ ] Week screen: styling (7-day bar chart, stat cards, as in Figma)
@@ -10,6 +11,7 @@
 - [ ] PR and merge `feature/styling` into `main`
 
 ## Next features
+
 - [ ] Daily goal: progress bars relative to a goal (needs a goal setting in DB + Settings)
 - [ ] Week screen: per-program split
 - [ ] Settings: helper dropdown with recently detected windows
@@ -19,12 +21,14 @@
       `... · user/repo – Brave` do not contain the site name, so rules like "GitHub" miss them)
 
 ## Cleanup
+
 - [ ] Validate `kind` in IPC/DB (`getRules` throws on a bad kind)
 - [ ] Remove the template `ping` handler from `src/main/index.js`
 - [ ] Prettier / unified code style
 - [ ] `.gitattributes` to stop CRLF noise in `git status`
 
 ## Release
+
 - [ ] Autostart with Windows
 - [ ] Installer (electron-builder)
 - [ ] Edge cases: midnight, sleep/resume, empty list, app restart
@@ -33,6 +37,7 @@
 - [ ] Decide: public or private repo
 
 ## Later ideas
+
 - [ ] Money: hourly rates and earnings
 - [ ] Login and sync
 - [ ] Team dashboard

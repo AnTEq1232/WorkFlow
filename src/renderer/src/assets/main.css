@@ -1,16 +1,16 @@
 :root {
-  --bg: #F4F5F7;       
-  --surface: #FFFFFF;   
-  --border: #E5E7EB;
-  --text: #111827;     
-  --muted: #6B7280;     
-  --accent: #4F46E5;
-  --sidebar: #111827;  
-  --sidebar-muted: #9CA3AF;
-  --danger: #DC2626;   
-  --danger-soft: #FEF2F2;
-  --chart-bar: #C7D2FE;
-  --chart-bar-empty: #E5E7EB;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --accent: #4f46e5;
+  --sidebar: #111827;
+  --sidebar-muted: #9ca3af;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --chart-bar: #c7d2fe;
+  --chart-bar-empty: #e5e7eb;
 }
 
 * {
@@ -38,7 +38,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-} 
+}
 
 .main {
   flex: 1;
@@ -95,7 +95,6 @@ body {
   flex-direction: column;
   gap: 4px;
 }
-
 
 .page {
   display: flex;

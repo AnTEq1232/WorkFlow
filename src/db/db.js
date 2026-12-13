@@ -34,27 +34,31 @@ export function createDb(filename) {
       return db.prepare('SELECT label, seconds FROM usage WHERE day = ?').all(day)
     },
 
-    getRange(from, to){
-      return db.prepare('SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label').all(from,to)
+    getRange(from, to) {
+      return db
+        .prepare(
+          'SELECT day, label, seconds FROM usage WHERE day BETWEEN ? AND ? ORDER BY day, label'
+        )
+        .all(from, to)
     },
 
-    getRules(){
+    getRules() {
       const rows = db.prepare('SELECT kind, value FROM rules').all()
-      const result = { apps: [], sites: []}
-      for (const row of rows){
+      const result = { apps: [], sites: [] }
+      for (const row of rows) {
         result[row.kind].push(row.value)
       }
       return result
     },
 
-    addRule(kind,value){
-      if(!KINDS.includes(kind)) throw new Error('Invalid kind')
-      return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind,value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
+    addRule(kind, value) {
+      if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind, value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
     },
 
-    removeRule(kind,value){
-      if(!KINDS.includes(kind)) throw new Error('Invalid kind')
-      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind,value)
-    },
+    removeRule(kind, value) {
+      if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+    }
   }
 }

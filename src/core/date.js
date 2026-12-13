@@ -1,56 +1,55 @@
-export function getToday(){
-    const today = new Date().toLocaleDateString('sv-SE')
+export function getToday() {
+  const today = new Date().toLocaleDateString('sv-SE')
 
-    return today
+  return today
 }
 
 export function getLastDays(n, from = new Date()) {
-    const days = []
-    for (let i = n - 1; i >= 0; i--) {
-        const d = new Date(from)
-        d.setDate(d.getDate() - i)
-        days.push(d.toLocaleDateString('sv-SE'))
-    }
-    return days
+  const days = []
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(from)
+    d.setDate(d.getDate() - i)
+    days.push(d.toLocaleDateString('sv-SE'))
+  }
+  return days
 }
 
-export function getFormatDay(date= new Date()){
-    const opcje = {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    }
+export function getFormatDay(date = new Date()) {
+  const opcje = {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }
 
-    const dayFormat = date.toLocaleDateString('pl-PL', opcje)
+  const dayFormat = date.toLocaleDateString('pl-PL', opcje)
 
-    return dayFormat
+  return dayFormat
 }
 
 export function getCurrentWeekRange(date = new Date()) {
   // 0 = poniedziałek, 1 = wtorek, ..., 6 = niedziela
-  const dayOfWeek = (date.getDay() + 6) % 7;
+  const dayOfWeek = (date.getDay() + 6) % 7
 
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - dayOfWeek);
+  const monday = new Date(date)
+  monday.setDate(date.getDate() - dayOfWeek)
 
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
+  const sunday = new Date(monday)
+  sunday.setDate(monday.getDate() + 6)
 
-  const mondayDay = monday.getDate();
-  const sundayDay = sunday.getDate();
+  const mondayDay = monday.getDate()
+  const sundayDay = sunday.getDate()
 
   // Wyciągamy odmienioną nazwę miesiąca ("grudnia", "listopada", "stycznia")
   const getPolishMonth = (d) =>
-    d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }).split(' ')[1];
+    d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }).split(' ')[1]
 
-  const mondayMonth = getPolishMonth(monday);
-  const sundayMonth = getPolishMonth(sunday);
+  const mondayMonth = getPolishMonth(monday)
+  const sundayMonth = getPolishMonth(sunday)
 
   if (mondayMonth === sundayMonth) {
-    return `ostatnie 7 dni: ${mondayDay}–${sundayDay} ${sundayMonth}`;
+    return `ostatnie 7 dni: ${mondayDay}–${sundayDay} ${sundayMonth}`
   }
 
-  return `ostatnie 7 dni: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`;
+  return `ostatnie 7 dni: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
 }
-

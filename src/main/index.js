@@ -47,7 +47,6 @@ function createWindow() {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-
   const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
   ipcMain.handle('get-today', () => db.getDay(getToday()))
   ipcMain.handle('get-rules', () => db.getRules())
@@ -73,7 +72,7 @@ app.whenReady().then(() => {
   createTray(icon, mainWindow)
 
   mainWindow.on('close', (event) => {
-    if(!isQuitting){
+    if (!isQuitting) {
       event.preventDefault()
       mainWindow.hide()
     }
