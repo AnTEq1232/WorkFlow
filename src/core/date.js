@@ -48,10 +48,10 @@ export function getCurrentWeekRange(date = new Date()) {
   const sundayMonth = getPolishMonth(sunday)
 
   if (mondayMonth === sundayMonth) {
-    return `ostatnie 7 dni: ${mondayDay}–${sundayDay} ${sundayMonth}`
+    return `Bieżący tydzień: ${mondayDay}–${sundayDay} ${sundayMonth}`
   }
 
-  return `ostatnie 7 dni: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
+  return `Bieżący tydzień: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
 }
 
 export function getWeekDays(date = new Date()) {
