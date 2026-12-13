@@ -1,6 +1,6 @@
 # TODO
 
-## In progress (branch `feature/styling`)
+## In progress
 
 - [ ] Daily goal: progress bars relative to a goal (needs a goal setting in DB + Settings)
 - [ ] Week screen: per-program split
