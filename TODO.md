@@ -18,6 +18,7 @@
   - [ ] Stage 2: extension in `browser-extension/` sends the active tab URL (secret key against fake requests)
   - [ ] Stage 3: Settings card "Browser extension" with install steps (Brave: load unpacked) and connection status
   - [ ] Decide distribution: load unpacked (free, manual) vs. publish in a store (one click, needs developer account)
+  - [ ] Change name of rules for simple organisation
 
 ## Later ideas
 
