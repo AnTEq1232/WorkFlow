@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getLastDays, getCurrentWeekRange, getToday } from '../../../core/date'
+import { getCurrentWeekRange, getToday, getWeekDays } from '../../../core/date'
 import { sumByDay } from '../../../core/sumByDay'
 import { toHours } from '../../../core/hours'
 import './Week.css'
@@ -8,7 +8,7 @@ function Week() {
   const [data, setData] = useState([])
 
   useEffect(() => {
-    const days = getLastDays(7)
+    const days = getWeekDays()
     window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
       setData(sumByDay(rows, days))
     })

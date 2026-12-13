@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getLastDays, getFormatDay, getCurrentWeekRange } from '../src/core/date.js'
+import { getLastDays, getFormatDay, getCurrentWeekRange, getWeekDays } from '../src/core/date.js'
 
 describe('getLastDays', () => {
   it('zwraca n kolejnych dni konczacych sie na podanej dacie', () => {
@@ -66,5 +66,40 @@ describe('getCurrentWeekRange', () => {
     const result = getCurrentWeekRange()
 
     expect(result).toMatch(/^ostatnie 7 dni: \d{1,2}( [a-ząćęłńóśźż]+)?–\d{1,2} [a-ząćęłńóśźż]+$/)
+  })
+})
+
+describe('getWeekDays', () => {
+  const expectedDecemberWeek = [
+    '2026-12-07',
+    '2026-12-08',
+    '2026-12-09',
+    '2026-12-10',
+    '2026-12-11',
+    '2026-12-12',
+    '2026-12-13'
+  ]
+
+  it('zwraca 7 dni tygodnia (pon-ndz) dla środy', () => {
+    const wednesday = new Date(2026, 11, 9) // środa, 9 grudnia 2026
+    expect(getWeekDays(wednesday)).toEqual(expectedDecemberWeek)
+  })
+
+  it('zwraca ten sam tydzień (pon-ndz) dla niedzieli', () => {
+    const sunday = new Date(2026, 11, 13) // niedziela, 13 grudnia 2026
+    expect(getWeekDays(sunday)).toEqual(expectedDecemberWeek)
+  })
+
+  it('poprawnie obsługuje przejście przez rok', () => {
+    const newYearsEve = new Date(2026, 11, 31) // czwartek, 31 grudnia 2026
+    expect(getWeekDays(newYearsEve)).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03'
+    ])
   })
 })
