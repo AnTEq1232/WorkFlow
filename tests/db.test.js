@@ -62,4 +62,22 @@ describe('db', () => {
     expect(() => db.addRule('xyz', 'a')).toThrow()
     expect(() => db.removeRule('xyz', 'a')).toThrow()
   })
+
+  it('brak ustawienia zwraca wartosc domyslna', () => {
+    const db = createDb(':memory:')
+    expect(db.getSetting('idleLimit', '300')).toBe('300')
+  })
+
+  it('zapisane ustawienie jest odczytywane', () => {
+    const db = createDb(':memory:')
+    db.setSetting('idleLimit', '600')
+    expect(db.getSetting('idleLimit', '300')).toBe('600')
+  })
+
+  it('drugi zapis nadpisuje ustawienie', () => {
+    const db = createDb(':memory:')
+    db.setSetting('idleLimit', '600')
+    db.setSetting('idleLimit', '120')
+    expect(db.getSetting('idleLimit', '300')).toBe('120')
+  })
 })
