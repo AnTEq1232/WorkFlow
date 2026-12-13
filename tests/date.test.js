@@ -32,7 +32,7 @@ describe('getCurrentWeekRange', () => {
     const tuesday = new Date(2026, 11, 8) // wtorek, 8 grudnia 2026
     const sunday = new Date(2026, 11, 13) // niedziela, 13 grudnia 2026
 
-    const expected = 'ostatnie 7 dni: 7–13 grudnia'
+    const expected = 'Bieżący tydzień: 7–13 grudnia'
 
     expect(getCurrentWeekRange(monday)).toBe(expected)
     expect(getCurrentWeekRange(tuesday)).toBe(expected)
@@ -42,15 +42,15 @@ describe('getCurrentWeekRange', () => {
   it('zmienia zakres na nowy tydzień w kolejny poniedziałek', () => {
     const nextMonday = new Date(2026, 11, 14) // poniedziałek, 14 grudnia 2026
 
-    expect(getCurrentWeekRange(nextMonday)).toBe('ostatnie 7 dni: 14–20 grudnia')
+    expect(getCurrentWeekRange(nextMonday)).toBe('Bieżący tydzień: 14–20 grudnia')
   })
 
   it('wyświetla obie nazwy miesięcy, gdy tydzień jest na przełomie miesiąca lub roku', () => {
     const turnOfMonth = new Date(2026, 11, 2) // środa, 2 grudnia 2026 (tydzień 30 lis - 6 gru)
     const newYearsEve = new Date(2026, 11, 31) // czwartek, 31 grudnia 2026 (tydzień 28 gru - 3 sty)
 
-    expect(getCurrentWeekRange(turnOfMonth)).toBe('ostatnie 7 dni: 30 listopada–6 grudnia')
-    expect(getCurrentWeekRange(newYearsEve)).toBe('ostatnie 7 dni: 28 grudnia–3 stycznia')
+    expect(getCurrentWeekRange(turnOfMonth)).toBe('Bieżący tydzień: 30 listopada–6 grudnia')
+    expect(getCurrentWeekRange(newYearsEve)).toBe('Bieżący tydzień: 28 grudnia–3 stycznia')
   })
 
   it('nie modyfikuje oryginalnego obiektu Date przekazanego jako argument', () => {
@@ -65,7 +65,7 @@ describe('getCurrentWeekRange', () => {
   it('używa dzisiejszej daty, gdy nie przekazano żadnego argumentu', () => {
     const result = getCurrentWeekRange()
 
-    expect(result).toMatch(/^ostatnie 7 dni: \d{1,2}( [a-ząćęłńóśźż]+)?–\d{1,2} [a-ząćęłńóśźż]+$/)
+    expect(result).toMatch(/^Bieżący tydzień: \d{1,2}( [a-ząćęłńóśźż]+)?–\d{1,2} [a-ząćęłńóśźż]+$/)
   })
 })
 
