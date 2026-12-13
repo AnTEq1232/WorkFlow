@@ -1,6 +1,6 @@
 {
-  "name": "worktracker",
-  "version": "1.0.0",
+  "name": "workflow",
+  "version": "1.0.1",
   "description": "Tracks time spent in chosen programs and websites",
   "main": "./out/main/index.js",
   "author": "Antoni Salamon",
