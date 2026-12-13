@@ -7,7 +7,7 @@
 - [x] Settings: helper dropdown with recently detected windows
 - [ ] Settings: idle threshold setting (now hardcoded to 300 s)
 - [ ] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
-- [ ] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
+- [x] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
 
 ## Next features
 
