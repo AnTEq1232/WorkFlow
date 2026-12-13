@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 
 // Tworzy bazę i zwraca funkcje do pracy z nią.
 // filename to ścieżka do pliku bazy albo ':memory:' (baza tylko w pamięci, do testów).
+const KINDS = ['apps', 'sites']
 export function createDb(filename) {
   const db = new Database(filename)
 
@@ -47,10 +48,12 @@ export function createDb(filename) {
     },
 
     addRule(kind,value){
+      if(!KINDS.includes(kind)) throw new Error('Invalid kind')
       return db.prepare('INSERT OR IGNORE INTO rules (kind, value) VALUES (?,?)').run(kind,value) // run wykonuje zmiane (insert update delete), a all() zwraca liste (SELECT)
     },
 
     removeRule(kind,value){
+      if(!KINDS.includes(kind)) throw new Error('Invalid kind')
       return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind,value)
     },
   }

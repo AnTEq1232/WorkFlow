@@ -53,4 +53,9 @@ describe('db', () => {
         db.removeRule('apps', 'Visual Studio Code')
         expect(db.getRules()).toEqual({ apps: [], sites: []})
     })
+
+    it('odrzuca nieznany rodzaj reguly', () => {
+        expect(() => db.addRule('xyz', 'a')).toThrow()
+        expect(() => db.removeRule('xyz', 'a')).toThrow()
+    })
 })
