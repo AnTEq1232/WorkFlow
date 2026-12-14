@@ -4,6 +4,7 @@ import { classify } from '../core/classify.js'
 import { getToday } from '../core/date.js'
 import { addRecent } from '../core/recentWindows.js'
 import { getElapsedSeconds } from '../core/elapsed.js'
+import { parseIdleLimit } from '../core/idleLimit.js'
 
 let lastActivity = null
 let recent = []
@@ -23,7 +24,7 @@ export function clearRecentWindows() {
   recent = []
 }
 
-export function startSampler(db, idleLimitSeconds) {
+export function startSampler(db) {
   let lastTick = null
   setInterval(async () => {
     const now = Date.now()
@@ -32,6 +33,7 @@ export function startSampler(db, idleLimitSeconds) {
     const okno = await activeWindow()
     const today = getToday()
     const rules = db.getRules()
+    const idleLimitSeconds = parseIdleLimit(db.getSetting('idleLimit'))
     if (!okno) {
       return
     }

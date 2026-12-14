@@ -76,7 +76,7 @@ if (!gotLock) {
     ipcMain.handle('get-last-activity', () => getLastActivity())
     ipcMain.handle('get-recent-windows', () => getRecentWindows())
     ipcMain.handle('clear-recent-windows', () => clearRecentWindows())
-    startSampler(db, 300)
+    startSampler(db)
 
     // Start with Windows (installed app only, not in dev)
     if (!is.dev) {
