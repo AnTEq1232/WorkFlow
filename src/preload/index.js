@@ -11,7 +11,9 @@ const api = {
   getLastActivity: () => ipcRenderer.invoke('get-last-activity'),
   removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value),
   getRecentWindows: () => ipcRenderer.invoke('get-recent-windows'),
-  clearRecentWindows: () => ipcRenderer.invoke('clear-recent-windows')
+  clearRecentWindows: () => ipcRenderer.invoke('clear-recent-windows'),
+  getIdleLimit: () => ipcRenderer.invoke('get-idle-limit'),
+  setIdleLimit: (seconds) => ipcRenderer.invoke('set-idle-limit', seconds)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
