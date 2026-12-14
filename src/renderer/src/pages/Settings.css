@@ -166,6 +166,25 @@
   cursor: pointer;
 }
 
+/* Two cards side by side (idle threshold + autostart) */
+.card-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.card-row .card {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
 /* Programs and sites side by side */
 .rule-lists {
   display: flex;
