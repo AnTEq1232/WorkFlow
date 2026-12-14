@@ -6,6 +6,7 @@ import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
 import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
+import { parseIdleLimit } from '../core/idleLimit.js'
 
 let isQuitting = false
 let mainWindow = null
@@ -76,6 +77,14 @@ if (!gotLock) {
     ipcMain.handle('get-last-activity', () => getLastActivity())
     ipcMain.handle('get-recent-windows', () => getRecentWindows())
     ipcMain.handle('clear-recent-windows', () => clearRecentWindows())
+    ipcMain.handle('get-idle-limit', () => {
+      return parseIdleLimit(db.getSetting('idleLimit'))
+    })
+    ipcMain.handle('set-idle-limit', (event, seconds) => {
+      const limit = parseIdleLimit(seconds)
+      db.setSetting('idleLimit', limit)
+      return limit
+    })
     startSampler(db)
 
     // Start with Windows (installed app only, not in dev)
