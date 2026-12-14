@@ -11,6 +11,7 @@ import { parseIdleLimit } from '../core/idleLimit.js'
 let isQuitting = false
 let mainWindow = null
 const startHidden = process.argv.includes('--hidden')
+const AUTOSTART_ARGS = ['--hidden']
 
 function createWindow() {
   // Create the browser window.
@@ -85,11 +86,23 @@ if (!gotLock) {
       db.setSetting('idleLimit', limit)
       return limit
     })
+    ipcMain.handle('get-autostart', () => ({
+      enabled: app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin,
+      available: !is.dev
+    }))
+    ipcMain.handle('set-autostart', (event, enabled) => {
+      if (is.dev) {
+        return
+      }
+      app.setLoginItemSettings({ openAtLogin: enabled, args: AUTOSTART_ARGS })
+    })
+
     startSampler(db)
 
     // Start with Windows (installed app only, not in dev)
-    if (!is.dev) {
-      app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] })
+    if (!is.dev && db.getSetting('autostartInitialized', 'false') !== 'true') {
+      app.setLoginItemSettings({ openAtLogin: true, args: AUTOSTART_ARGS })
+      db.setSetting('autostartInitialized', 'true')
     }
 
     // Set app user model id for windows

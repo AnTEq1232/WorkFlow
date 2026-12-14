@@ -13,7 +13,9 @@ const api = {
   getRecentWindows: () => ipcRenderer.invoke('get-recent-windows'),
   clearRecentWindows: () => ipcRenderer.invoke('clear-recent-windows'),
   getIdleLimit: () => ipcRenderer.invoke('get-idle-limit'),
-  setIdleLimit: (seconds) => ipcRenderer.invoke('set-idle-limit', seconds)
+  setIdleLimit: (seconds) => ipcRenderer.invoke('set-idle-limit', seconds),
+  getAutostart: () => ipcRenderer.invoke('get-autostart'),
+  setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
