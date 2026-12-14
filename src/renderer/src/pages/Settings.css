@@ -118,6 +118,26 @@
   font-family: inherit;
 }
 
+.idle-form {
+  align-items: center;
+}
+
+.idle-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-form .idle-field input {
+  flex: none;
+  width: 100px;
+}
+
+.idle-unit {
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .rule-form select {
   width: 140px;
   padding: 0 14px;

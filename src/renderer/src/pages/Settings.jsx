@@ -7,8 +7,22 @@ function Settings() {
   const [text, setText] = useState('')
   const [kind, setKind] = useState('apps')
   const [recent, setRecent] = useState([])
+  const [idleMinutes, setIdleMinutes] = useState('5')
+  const [idleSaved, setIdleSaved] = useState(false)
   const load = () => window.api.getRules().then(setRules)
   const loadRecent = () => window.api.getRecentWindows().then(setRecent)
+
+  useEffect(() => {
+    window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
+  }, [])
+
+  useEffect(() => {
+    if (!idleSaved) {
+      return
+    }
+    const id = setTimeout(() => setIdleSaved(false), 2000)
+    return () => clearTimeout(id)
+  }, [idleSaved])
 
   useEffect(() => {
     load()
@@ -19,6 +33,14 @@ function Settings() {
     const id = setInterval(loadRecent, 2000)
     return () => clearInterval(id)
   }, [])
+
+  function handleSaveIdle() {
+    const seconds = Math.round(Number(idleMinutes) * 60)
+    window.api.setIdleLimit(seconds).then((saved) => {
+      setIdleMinutes(String(saved / 60))
+      setIdleSaved(true)
+    })
+  }
 
   function handleRemove(kind, value) {
     window.api.removeRule(kind, value).then(load)
@@ -100,6 +122,33 @@ function Settings() {
         )}
         <p className="card-hint">
           Kliknij „Program” lub „Strona”, skróć tekst w formularzu poniżej i dodaj regułę.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>Bezczynność</h2>
+        <div className="rule-form idle-form">
+          <div className="idle-field">
+            <input
+              type="number"
+              min="0.5"
+              max="60"
+              step="0.5"
+              value={idleMinutes}
+              onChange={(e) => {
+                setIdleMinutes(e.target.value)
+                setIdleSaved(false)
+              }}
+            />
+            <span className="idle-unit">min</span>
+          </div>
+          <button type="button" className="btn-primary" onClick={handleSaveIdle}>
+            Zapisz
+          </button>
+          {idleSaved && <span className="card-caption">zapisano ✓</span>}
+        </div>
+        <p className="card-hint">
+          Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
         </p>
       </div>
 
