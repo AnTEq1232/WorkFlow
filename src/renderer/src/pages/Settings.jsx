@@ -9,8 +9,13 @@ function Settings() {
   const [recent, setRecent] = useState([])
   const [idleMinutes, setIdleMinutes] = useState('5')
   const [idleSaved, setIdleSaved] = useState(false)
+  const [autostart, setAutostart] = useState({ enabled: false, available: false })
   const load = () => window.api.getRules().then(setRules)
   const loadRecent = () => window.api.getRecentWindows().then(setRecent)
+
+  useEffect(() => {
+    window.api.getAutostart().then(setAutostart)
+  }, [])
 
   useEffect(() => {
     window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
@@ -33,6 +38,14 @@ function Settings() {
     const id = setInterval(loadRecent, 2000)
     return () => clearInterval(id)
   }, [])
+
+  function handleAutostartChange(e) {
+    const enabled = e.target.checked
+    window.api
+      .setAutostart(enabled)
+      .then(() => window.api.getAutostart())
+      .then(setAutostart)
+  }
 
   function handleSaveIdle() {
     const seconds = Math.round(Number(idleMinutes) * 60)
@@ -125,31 +138,51 @@ function Settings() {
         </p>
       </div>
 
-      <div className="card">
-        <h2>Bezczynność</h2>
-        <div className="rule-form idle-form">
-          <div className="idle-field">
-            <input
-              type="number"
-              min="0.5"
-              max="60"
-              step="0.5"
-              value={idleMinutes}
-              onChange={(e) => {
-                setIdleMinutes(e.target.value)
-                setIdleSaved(false)
-              }}
-            />
-            <span className="idle-unit">min</span>
+      <div className="card-row">
+        <div className="card">
+          <h2>Bezczynność</h2>
+          <div className="rule-form idle-form">
+            <div className="idle-field">
+              <input
+                type="number"
+                min="0.5"
+                max="60"
+                step="0.5"
+                value={idleMinutes}
+                onChange={(e) => {
+                  setIdleMinutes(e.target.value)
+                  setIdleSaved(false)
+                }}
+              />
+              <span className="idle-unit">min</span>
+            </div>
+            <button type="button" className="btn-primary" onClick={handleSaveIdle}>
+              Zapisz
+            </button>
+            {idleSaved && <span className="card-caption">zapisano ✓</span>}
           </div>
-          <button type="button" className="btn-primary" onClick={handleSaveIdle}>
-            Zapisz
-          </button>
-          {idleSaved && <span className="card-caption">zapisano ✓</span>}
+          <p className="card-hint">
+            Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
+          </p>
         </div>
-        <p className="card-hint">
-          Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
-        </p>
+
+        <div className="card">
+          <h2>Uruchamianie</h2>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={autostart.enabled}
+              disabled={!autostart.available}
+              onChange={handleAutostartChange}
+            />
+            <span>Uruchamiaj WorkFlow razem z Windows</span>
+          </label>
+          <p className="card-hint">
+            {autostart.available
+              ? 'Aplikacja startuje w tle, w zasobniku.'
+              : 'Działa tylko w zainstalowanej aplikacji.'}
+          </p>
+        </div>
       </div>
 
       <div className="card">
