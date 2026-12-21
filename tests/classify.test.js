@@ -27,4 +27,10 @@ describe('classify', () => {
     const sample = { processName: 'Brave Browser', title: 'GitHub' }
     expect(classify(sample, rules, 0, 300)).toBe('GitHub')
   })
+
+  it('Strona z gwiazdka w regule', () => {
+    const rules = { apps: [], sites: ['github*workflow'] }
+    const sample = { processName: 'Brave Browser', title: 'GitHub: AnTEq1232/WorkFlow' }
+    expect(classify(sample, rules, 0, 300)).toBe('github*workflow')
+  })
 })

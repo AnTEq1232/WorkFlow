@@ -251,6 +251,19 @@
   font-family: inherit;
 }
 
+.rule-edit-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rule-error {
+  font-size: 12px;
+  color: var(--danger);
+}
+
 .rule-edit:focus {
   outline: none;
 }

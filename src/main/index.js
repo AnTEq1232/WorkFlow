@@ -74,6 +74,9 @@ if (!gotLock) {
     ipcMain.handle('get-rules', () => db.getRules())
     ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
     ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
+    ipcMain.handle('update-rule', (event, kind, oldValue, newValue) =>
+      db.updateRule(kind, oldValue, newValue)
+    )
     ipcMain.handle('get-range', (event, from, to) => db.getRange(from, to))
     ipcMain.handle('get-last-activity', () => getLastActivity())
     ipcMain.handle('get-recent-windows', () => getRecentWindows())

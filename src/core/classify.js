@@ -1,3 +1,5 @@
+import { matchesSiteRule } from './siteRule.js'
+
 export function classify(sample, rules, idleSeconds, idleLimitSeconds) {
   if (idleSeconds >= idleLimitSeconds) {
     return null
@@ -10,7 +12,7 @@ export function classify(sample, rules, idleSeconds, idleLimitSeconds) {
   }
 
   for (const site of rules.sites) {
-    if (sample.title.toLowerCase().includes(site.toLowerCase())) {
+    if (matchesSiteRule(sample.title, site)) {
       return site
     }
   }

@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import './Settings.css'
 
+const RULE_ERRORS = {
+  empty: 'Nazwa nie może być pusta',
+  exists: 'Taka reguła już istnieje',
+  missing: 'Tej reguły już nie ma'
+}
+
 function Settings() {
   const [rules, setRules] = useState({ apps: [], sites: [] })
   const [text, setText] = useState('')
@@ -13,6 +19,9 @@ function Settings() {
   const [aliases, setAliases] = useState({})
   const [editing, setEditing] = useState(null) // klucz 'rodzaj|wartość', np. 'sites|GitHub'
   const [draft, setDraft] = useState('')
+  const [ruleEditing, setRuleEditing] = useState(null) // klucz 'rodzaj|wartość'
+  const [ruleDraft, setRuleDraft] = useState('')
+  const [ruleError, setRuleError] = useState('')
   const load = () => window.api.getRules().then(setRules)
   const loadRecent = () => window.api.getRecentWindows().then(setRecent)
   const loadAliases = () => window.api.getAliases().then(setAliases)
@@ -72,6 +81,7 @@ function Settings() {
   }
 
   function handleStartEdit(kind, value) {
+    setRuleEditing(null)
     setEditing(`${kind}|${value}`)
     setDraft(aliases[value] ?? '')
   }
@@ -82,9 +92,72 @@ function Settings() {
     setEditing(null)
   }
 
+  // Naraz działa tylko jedna edycja, więc start edycji reguły zamyka edycję aliasu.
+  function handleStartRuleEdit(kind, value) {
+    setEditing(null)
+    setRuleError('')
+    setRuleEditing(`${kind}|${value}`)
+    setRuleDraft(value)
+  }
+
+  // Przy błędzie pole zostaje otwarte z komunikatem, żeby można było poprawić.
+  function handleSaveRule(kind, value) {
+    window.api.updateRule(kind, value, ruleDraft).then((result) => {
+      if (!result.ok) {
+        setRuleError(RULE_ERRORS[result.reason])
+        return
+      }
+      setRuleEditing(null)
+      setRuleError('')
+      // Alias idzie za regułą, więc wczytujemy też aliasy.
+      load()
+      loadAliases()
+    })
+  }
+
   function renderRule(kind, value) {
     const alias = aliases[value]
     const isEditing = editing === `${kind}|${value}`
+    const isRuleEditing = ruleEditing === `${kind}|${value}`
+
+    if (isRuleEditing) {
+      return (
+        <li key={value} className="rule-row">
+          <span className="rule-edit-wrap">
+            <input
+              type="text"
+              className="rule-edit"
+              autoFocus
+              value={ruleDraft}
+              onChange={(e) => setRuleDraft(e.target.value)}
+              onBlur={() => setRuleEditing(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSaveRule(kind, value)
+                } else if (e.key === 'Escape') {
+                  setRuleEditing(null)
+                }
+              }}
+            />
+            {ruleError && <span className="rule-error">{ruleError}</span>}
+          </span>
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Zapisz regułę"
+            // Bez tego pole straciłoby fokus (onBlur) zanim kliknięcie dotrze do przycisku.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleSaveRule(kind, value)}
+          >
+            ✓
+          </button>
+          <button type="button" className="btn-danger" onClick={() => handleRemove(kind, value)}>
+            Usuń
+          </button>
+        </li>
+      )
+    }
+
     return (
       <li key={value} className="rule-row">
         {isEditing ? (
@@ -129,6 +202,15 @@ function Settings() {
             onClick={() => handleStartEdit(kind, value)}
           >
             ✎
+          </button>
+        )}
+        {!isEditing && (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => handleStartRuleEdit(kind, value)}
+          >
+            Edytuj
           </button>
         )}
         <button type="button" className="btn-danger" onClick={() => handleRemove(kind, value)}>
@@ -283,6 +365,7 @@ function Settings() {
         </div>
         <p className="card-hint">
           Program: nazwa z okna (np. notepad.exe). Strona: fragment tytułu okna (np. GitHub).
+          Gwiazdka * oznacza dowolny tekst, np. github*workflow.
         </p>
       </div>
 
