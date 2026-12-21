@@ -18,7 +18,8 @@
 - [ ] Stage B: settings and rules
   - [x] Idle threshold setting
   - [x] Autostart toggle
-  - [ ] Better site rules (several words, `*` wildcard, editing a rule)
+  - [x] Site rules with `*` wildcard (`matchesSiteRule`, used in `classify`)
+  - [ ] Editing an existing rule in Settings
   - [ ] Import rules from JSON and CSV
   - [ ] Export CSV (rules only; dates + rules with a date range)
 - [ ] Stage C: goals and stats
