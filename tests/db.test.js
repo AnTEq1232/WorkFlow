@@ -80,4 +80,37 @@ describe('db', () => {
     db.setSetting('idleLimit', '120')
     expect(db.getSetting('idleLimit', '300')).toBe('120')
   })
+
+  it('bez aliasow zwraca pusta mape', () => {
+    const db = createDb(':memory:')
+    expect(db.getAliases()).toEqual({})
+  })
+
+  it('zapisany alias jest w mapie', () => {
+    const db = createDb(':memory:')
+    db.setAlias('GitHub', 'GH')
+    expect(db.getAliases()).toEqual({ GitHub: 'GH' })
+  })
+
+  it('drugi alias tej samej reguly nadpisuje poprzedni', () => {
+    const db = createDb(':memory:')
+    db.setAlias('GitHub', 'GH')
+    db.setAlias('GitHub', 'Repo')
+    expect(db.getAliases()).toEqual({ GitHub: 'Repo' })
+  })
+
+  it('pusty alias (same spacje) usuwa wpis', () => {
+    const db = createDb(':memory:')
+    db.setAlias('GitHub', 'GH')
+    db.setAlias('GitHub', '   ')
+    expect(db.getAliases()).toEqual({})
+  })
+
+  it('usuniecie reguly kasuje jej alias', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.setAlias('GitHub', 'GH')
+    db.removeRule('sites', 'GitHub')
+    expect(db.getAliases()).toEqual({})
+  })
 })
