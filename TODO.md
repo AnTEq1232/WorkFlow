@@ -11,9 +11,9 @@
 
 ## Version 1.1 plan
 
-- [ ] Stage A: foundation
+- [x] Stage A: foundation
   - [ ] `settings` table in DB with `getSetting` / `setSetting` (tests)
-  - [ ] Rule alias (display name) migration
+  - [x] Rule alias (display name): `aliases` table, IPC, `getDisplayName` (UI: Today, Settings pencil still to do)
   - [ ] Exact sample time (real elapsed time instead of fixed 5 s)
 - [ ] Stage B: settings and rules
   - [ ] Idle threshold setting
