@@ -96,6 +96,12 @@ if (!gotLock) {
       }
       app.setLoginItemSettings({ openAtLogin: enabled, args: AUTOSTART_ARGS })
     })
+    ipcMain.handle('get-aliases', () => db.getAliases())
+    // Po zapisie zwracamy całą mapę, żeby interfejs miał świeży stan.
+    ipcMain.handle('set-alias', (event, label, alias) => {
+      db.setAlias(label, alias)
+      return db.getAliases()
+    })
 
     startSampler(db)
 

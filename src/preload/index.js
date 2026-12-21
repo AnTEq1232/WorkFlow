@@ -15,7 +15,9 @@ const api = {
   getIdleLimit: () => ipcRenderer.invoke('get-idle-limit'),
   setIdleLimit: (seconds) => ipcRenderer.invoke('set-idle-limit', seconds),
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
-  setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled)
+  setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled),
+  getAliases: () => ipcRenderer.invoke('get-aliases'),
+  setAlias: (label, alias) => ipcRenderer.invoke('set-alias', label, alias)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
