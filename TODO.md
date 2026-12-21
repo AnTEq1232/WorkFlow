@@ -5,19 +5,19 @@
 - [ ] Daily goal: progress bars relative to a goal (needs a goal setting in DB + Settings)
 - [ ] Week screen: per-program split
 - [x] Settings: helper dropdown with recently detected windows
-- [ ] Settings: idle threshold setting (now hardcoded to 300 s)
+- [x] Settings: idle threshold setting (now hardcoded to 300 s)
 - [ ] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
 - [x] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
 
 ## Version 1.1 plan
 
 - [ ] Stage A: foundation
-  - [ ] `settings` table in DB with `getSetting` / `setSetting` (tests)
+  - [x] `settings` table in DB with `getSetting` / `setSetting` (tests)
   - [ ] Rule alias (display name) migration
-  - [ ] Exact sample time (real elapsed time instead of fixed 5 s)
+  - [x] Exact sample time (real elapsed time instead of fixed 5 s)
 - [ ] Stage B: settings and rules
-  - [ ] Idle threshold setting
-  - [ ] Autostart toggle
+  - [x] Idle threshold setting
+  - [x] Autostart toggle
   - [ ] Better site rules (several words, `*` wildcard, editing a rule, alias)
   - [ ] Import rules from JSON and CSV
   - [ ] Export CSV (rules only; dates + rules with a date range)
