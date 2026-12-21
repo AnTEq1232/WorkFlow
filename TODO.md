@@ -19,7 +19,7 @@
   - [x] Idle threshold setting
   - [x] Autostart toggle
   - [x] Site rules with `*` wildcard (`matchesSiteRule`, used in `classify`)
-  - [ ] Editing an existing rule in Settings
+  - [x] Editing an existing rule in Settings (`updateRule` moves history and alias, name collisions blocked)
   - [ ] Import rules from JSON and CSV
   - [ ] Export CSV (rules only; dates + rules with a date range)
 - [ ] Stage C: goals and stats
