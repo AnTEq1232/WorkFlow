@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react'
 import { toHours } from '../../../core/hours'
 import { getFormatDay } from '../../../core/date'
 import { formatAgo } from '../../../core/timeAgo'
+import { getDisplayName } from '../../../core/aliases'
 import './Today.css'
 
 function Today() {
   const [items, setItems] = useState([])
   const [last, setLast] = useState(null)
+  const [aliases, setAliases] = useState({})
 
   useEffect(() => {
     const load = () => {
       window.api.getToday().then(setItems)
       window.api.getLastActivity().then(setLast)
+      window.api.getAliases().then(setAliases)
     }
     load()
     const id = setInterval(load, 1000)
@@ -43,7 +46,9 @@ function Today() {
         <div className="stat-card">
           <span className="stat-label">Ostatnia aktywność</span>
           <strong className="stat-value">{last ? formatAgo(last.secondsAgo) : '—'}</strong>
-          <span className="stat-note">{last ? last.label : 'brak od uruchomienia aplikacji'}</span>
+          <span className="stat-note">
+            {last ? getDisplayName(last.label, aliases) : 'brak od uruchomienia aplikacji'}
+          </span>
         </div>
       </div>
 
@@ -54,7 +59,7 @@ function Today() {
             const percent = total > 0 ? (item.seconds / total) * 100 : 0
             return (
               <li key={item.label} className="program-row">
-                <span className="program-name">{item.label}</span>
+                <span className="program-name">{getDisplayName(item.label, aliases)}</span>
                 <div className="bar-track">
                   <div className="bar-fill" style={{ width: `${percent}%` }} />
                 </div>

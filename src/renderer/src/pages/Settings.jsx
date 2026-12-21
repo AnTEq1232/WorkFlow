@@ -10,8 +10,12 @@ function Settings() {
   const [idleMinutes, setIdleMinutes] = useState('5')
   const [idleSaved, setIdleSaved] = useState(false)
   const [autostart, setAutostart] = useState({ enabled: false, available: false })
+  const [aliases, setAliases] = useState({})
+  const [editing, setEditing] = useState(null) // klucz 'rodzaj|wartość', np. 'sites|GitHub'
+  const [draft, setDraft] = useState('')
   const load = () => window.api.getRules().then(setRules)
   const loadRecent = () => window.api.getRecentWindows().then(setRecent)
+  const loadAliases = () => window.api.getAliases().then(setAliases)
 
   useEffect(() => {
     window.api.getAutostart().then(setAutostart)
@@ -31,6 +35,10 @@ function Settings() {
 
   useEffect(() => {
     load()
+  }, [])
+
+  useEffect(() => {
+    loadAliases()
   }, [])
 
   useEffect(() => {
@@ -56,7 +64,78 @@ function Settings() {
   }
 
   function handleRemove(kind, value) {
-    window.api.removeRule(kind, value).then(load)
+    // Baza kasuje alias razem z regułą, więc wczytujemy też aliasy.
+    window.api.removeRule(kind, value).then(() => {
+      load()
+      loadAliases()
+    })
+  }
+
+  function handleStartEdit(kind, value) {
+    setEditing(`${kind}|${value}`)
+    setDraft(aliases[value] ?? '')
+  }
+
+  // setAlias zwraca całą mapę aliasów. Pusty tekst kasuje alias.
+  function handleSaveAlias(value) {
+    window.api.setAlias(value, draft).then(setAliases)
+    setEditing(null)
+  }
+
+  function renderRule(kind, value) {
+    const alias = aliases[value]
+    const isEditing = editing === `${kind}|${value}`
+    return (
+      <li key={value} className="rule-row">
+        {isEditing ? (
+          <input
+            type="text"
+            className="rule-edit"
+            autoFocus
+            placeholder={value}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => setEditing(null)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleSaveAlias(value)
+              } else if (e.key === 'Escape') {
+                setEditing(null)
+              }
+            }}
+          />
+        ) : (
+          <span className="rule-label" title={value}>
+            <span className="rule-name">{alias ?? value}</span>
+            {alias && <span className="rule-original">{value}</span>}
+          </span>
+        )}
+        {isEditing ? (
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Zapisz nazwę"
+            // Bez tego pole straciłoby fokus (onBlur) zanim kliknięcie dotrze do przycisku.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleSaveAlias(value)}
+          >
+            ✓
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn-ghost"
+            title="Zmień nazwę"
+            onClick={() => handleStartEdit(kind, value)}
+          >
+            ✎
+          </button>
+        )}
+        <button type="button" className="btn-danger" onClick={() => handleRemove(kind, value)}>
+          Usuń
+        </button>
+      </li>
+    )
   }
 
   function handleAdd() {
@@ -210,29 +289,11 @@ function Settings() {
       <div className="rule-lists">
         <div className="card">
           <h2>Programy</h2>
-          <ul className="rule-list">
-            {rules.apps.map((app) => (
-              <li key={app} className="rule-row">
-                <span className="rule-name">{app}</span>
-                <button className="btn-danger" onClick={() => handleRemove('apps', app)}>
-                  Usuń
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ul className="rule-list">{rules.apps.map((app) => renderRule('apps', app))}</ul>
         </div>
         <div className="card">
           <h2>Strony</h2>
-          <ul className="rule-list">
-            {rules.sites.map((site) => (
-              <li key={site} className="rule-row">
-                <span className="rule-name">{site}</span>
-                <button className="btn-danger" onClick={() => handleRemove('sites', site)}>
-                  Usuń
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ul className="rule-list">{rules.sites.map((site) => renderRule('sites', site))}</ul>
         </div>
       </div>
     </div>

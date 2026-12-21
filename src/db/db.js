@@ -25,6 +25,12 @@ export function createDb(filename) {
             value TEXT NOT NULL
           )`)
 
+  // Aliasy: własna nazwa wyświetlana zamiast wartości reguły.
+  db.exec(`CREATE TABLE IF NOT EXISTS aliases (
+            label TEXT PRIMARY KEY,
+            alias TEXT NOT NULL
+          )`)
+
   return {
     // Dodaje sekundy. Jeśli wpis dla tego dnia i nazwy już jest, zwiększa jego sumę.
     addSeconds(day, label, seconds) {
@@ -63,7 +69,28 @@ export function createDb(filename) {
 
     removeRule(kind, value) {
       if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      // Razem z regułą kasujemy jej alias, żeby nic nie zostawało.
+      db.prepare('DELETE FROM aliases WHERE label = ?').run(value)
       return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+    },
+
+    // Zwraca obiekt { label: alias }.
+    getAliases() {
+      const rows = db.prepare('SELECT label, alias FROM aliases').all()
+      return Object.fromEntries(rows.map((row) => [row.label, row.alias]))
+    },
+
+    // Pusty alias (po trim) kasuje wpis, niepusty zapisuje lub nadpisuje.
+    setAlias(label, alias) {
+      const trimmed = alias.trim()
+      if (trimmed === '') {
+        db.prepare('DELETE FROM aliases WHERE label = ?').run(label)
+        return
+      }
+      db.prepare(
+        `INSERT INTO aliases (label, alias) VALUES (?, ?)
+         ON CONFLICT(label) DO UPDATE SET alias = excluded.alias`
+      ).run(label, trimmed)
     },
 
     // Ustawienia: wartości są tekstem, liczby zamienia wywołujący (np. Number(...)).
