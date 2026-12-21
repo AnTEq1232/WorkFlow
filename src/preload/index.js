@@ -10,6 +10,8 @@ const api = {
   getRange: (from, to) => ipcRenderer.invoke('get-range', from, to),
   getLastActivity: () => ipcRenderer.invoke('get-last-activity'),
   removeRule: (kind, value) => ipcRenderer.invoke('remove-rule', kind, value),
+  updateRule: (kind, oldValue, newValue) =>
+    ipcRenderer.invoke('update-rule', kind, oldValue, newValue),
   getRecentWindows: () => ipcRenderer.invoke('get-recent-windows'),
   clearRecentWindows: () => ipcRenderer.invoke('clear-recent-windows'),
   getIdleLimit: () => ipcRenderer.invoke('get-idle-limit'),
