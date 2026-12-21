@@ -12,13 +12,13 @@
 ## Version 1.1 plan
 
 - [x] Stage A: foundation
-  - [ ] `settings` table in DB with `getSetting` / `setSetting` (tests)
-  - [x] Rule alias (display name): `aliases` table, IPC, `getDisplayName` (UI: Today, Settings pencil still to do)
-  - [ ] Exact sample time (real elapsed time instead of fixed 5 s)
+  - [x] `settings` table in DB with `getSetting` / `setSetting` (tests)
+  - [x] Rule alias (display name): `aliases` table, IPC, `getDisplayName`, shown on Today, edited with a pencil in Settings
+  - [x] Exact sample time (real elapsed time instead of fixed 5 s)
 - [ ] Stage B: settings and rules
   - [x] Idle threshold setting
   - [x] Autostart toggle
-  - [ ] Better site rules (several words, `*` wildcard, editing a rule, alias)
+  - [ ] Better site rules (several words, `*` wildcard, editing a rule)
   - [ ] Import rules from JSON and CSV
   - [ ] Export CSV (rules only; dates + rules with a date range)
 - [ ] Stage C: goals and stats
@@ -41,7 +41,7 @@
   - [ ] Stage 2: extension in `browser-extension/` sends the active tab URL (secret key against fake requests)
   - [ ] Stage 3: Settings card "Browser extension" with install steps (Brave: load unpacked) and connection status
   - [ ] Decide distribution: load unpacked (free, manual) vs. publish in a store (one click, needs developer account)
-  - [ ] Change name of rules for simple organisation
+  - [x] Change name of rules for simple organisation (done as rule aliases)
 
 ## Later ideas
 
