@@ -74,6 +74,41 @@ export function createDb(filename) {
       return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
     },
 
+    // Zmienia wartość reguły i przenosi za nią historię oraz alias.
+    // Zwraca { ok: true } albo { ok: false, reason: 'empty' | 'missing' | 'exists' }.
+    updateRule(kind, oldValue, newValue) {
+      if (!KINDS.includes(kind)) throw new Error('Invalid kind')
+      const next = newValue.trim()
+      if (next === '') return { ok: false, reason: 'empty' }
+      if (next === oldValue) return { ok: true }
+      if (!db.prepare('SELECT 1 FROM rules WHERE kind = ? AND value = ?').get(kind, oldValue)) {
+        return { ok: false, reason: 'missing' }
+      }
+      // Wartość jest kluczem aliasu i historii, więc musi być unikalna między rodzajami.
+      if (db.prepare('SELECT 1 FROM rules WHERE value = ?').get(next)) {
+        return { ok: false, reason: 'exists' }
+      }
+
+      // Transakcja: zmienia się wszystko albo nic.
+      const move = db.transaction(() => {
+        db.prepare('UPDATE rules SET value = ? WHERE kind = ? AND value = ?').run(
+          next,
+          kind,
+          oldValue
+        )
+        // Historia: przenosimy z sumowaniem, bo w jednym dniu mogą być oba wpisy.
+        db.prepare(
+          `INSERT INTO usage (day, label, seconds)
+           SELECT day, ?, seconds FROM usage WHERE label = ?
+           ON CONFLICT(day, label) DO UPDATE SET seconds = seconds + excluded.seconds`
+        ).run(next, oldValue)
+        db.prepare('DELETE FROM usage WHERE label = ?').run(oldValue)
+        db.prepare('UPDATE aliases SET label = ? WHERE label = ?').run(next, oldValue)
+      })
+      move()
+      return { ok: true }
+    },
+
     // Zwraca obiekt { label: alias }.
     getAliases() {
       const rows = db.prepare('SELECT label, alias FROM aliases').all()

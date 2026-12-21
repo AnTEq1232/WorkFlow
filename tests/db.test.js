@@ -113,4 +113,81 @@ describe('db', () => {
     db.removeRule('sites', 'GitHub')
     expect(db.getAliases()).toEqual({})
   })
+
+  it('updateRule zmienia nazwe reguly', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    expect(db.updateRule('sites', 'GitHub', 'github*workflow')).toEqual({ ok: true })
+    expect(db.getRules().sites).toEqual(['github*workflow'])
+  })
+
+  it('updateRule przenosi historie na nowa nazwe', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.addSeconds('2026-12-21', 'GitHub', 60)
+    db.updateRule('sites', 'GitHub', 'github*workflow')
+    expect(db.getDay('2026-12-21')).toEqual([{ label: 'github*workflow', seconds: 60 }])
+  })
+
+  it('updateRule sumuje historie, gdy nowa nazwa ma juz wpis z tego dnia', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.addSeconds('2026-12-21', 'GitHub', 60)
+    db.addSeconds('2026-12-21', 'github*workflow', 30)
+    db.updateRule('sites', 'GitHub', 'github*workflow')
+    expect(db.getDay('2026-12-21')).toEqual([{ label: 'github*workflow', seconds: 90 }])
+  })
+
+  it('updateRule przenosi alias razem z regula', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.setAlias('GitHub', 'Praca')
+    db.updateRule('sites', 'GitHub', 'github*workflow')
+    expect(db.getAliases()).toEqual({ 'github*workflow': 'Praca' })
+  })
+
+  it('updateRule blokuje nazwe zajeta przez inna regule', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.addRule('sites', 'Code')
+    db.addSeconds('2026-12-21', 'GitHub', 60)
+    expect(db.updateRule('sites', 'Code', 'GitHub')).toEqual({ ok: false, reason: 'exists' })
+    expect(db.getRules().sites).toEqual(['GitHub', 'Code'])
+    expect(db.getDay('2026-12-21')).toEqual([{ label: 'GitHub', seconds: 60 }])
+  })
+
+  it('updateRule blokuje nazwe zajeta w innym rodzaju', () => {
+    const db = createDb(':memory:')
+    db.addRule('apps', 'GitHub')
+    db.addRule('sites', 'Code')
+    expect(db.updateRule('sites', 'Code', 'GitHub')).toEqual({ ok: false, reason: 'exists' })
+  })
+
+  it('updateRule odrzuca pusta nazwe', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    expect(db.updateRule('sites', 'GitHub', '   ')).toEqual({ ok: false, reason: 'empty' })
+    expect(db.getRules().sites).toEqual(['GitHub'])
+  })
+
+  it('updateRule zwraca missing dla nieistniejacej reguly', () => {
+    const db = createDb(':memory:')
+    expect(db.updateRule('sites', 'GitHub', 'Code')).toEqual({ ok: false, reason: 'missing' })
+  })
+
+  it('updateRule z ta sama nazwa (po trim) niczego nie zmienia', () => {
+    const db = createDb(':memory:')
+    db.addRule('sites', 'GitHub')
+    db.addSeconds('2026-12-21', 'GitHub', 60)
+    db.setAlias('GitHub', 'Praca')
+    expect(db.updateRule('sites', 'GitHub', ' GitHub ')).toEqual({ ok: true })
+    expect(db.getRules().sites).toEqual(['GitHub'])
+    expect(db.getDay('2026-12-21')).toEqual([{ label: 'GitHub', seconds: 60 }])
+    expect(db.getAliases()).toEqual({ GitHub: 'Praca' })
+  })
+
+  it('updateRule odrzuca nieznany rodzaj reguly', () => {
+    const db = createDb(':memory:')
+    expect(() => db.updateRule('xyz', 'a', 'b')).toThrow('Invalid kind')
+  })
 })
