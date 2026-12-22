@@ -16,6 +16,8 @@ function Settings() {
   const [idleMinutes, setIdleMinutes] = useState('5')
   const [idleSaved, setIdleSaved] = useState(false)
   const [autostart, setAutostart] = useState({ enabled: false, available: false })
+  const [backupMessage, setBackupMessage] = useState('')
+  const [backupError, setBackupError] = useState('')
   const [aliases, setAliases] = useState({})
   const [editing, setEditing] = useState(null) // klucz 'rodzaj|wartość', np. 'sites|GitHub'
   const [draft, setDraft] = useState('')
@@ -62,6 +64,33 @@ function Settings() {
       .setAutostart(enabled)
       .then(() => window.api.getAutostart())
       .then(setAutostart)
+  }
+
+  function handleExport(format) {
+    setBackupMessage('')
+    setBackupError('')
+    window.api.exportRules(format).then((result) => {
+      if (result.ok) setBackupMessage('Zapisano ✓')
+      else if (!result.canceled) setBackupError('Nie udało się zapisać pliku.')
+    })
+  }
+
+  function handleImport() {
+    setBackupMessage('')
+    setBackupError('')
+    window.api.importRules().then((result) => {
+      if (result.canceled) return
+      if (!result.ok) {
+        setBackupError('Nieprawidłowy plik. Wybierz plik .json lub .csv z WorkFlow.')
+        return
+      }
+      let message = `Dodano ${result.added}, pominięto ${result.skipped}`
+      if (result.invalid > 0) message += `, odrzucono ${result.invalid}`
+      setBackupMessage(message)
+      // Import mógł dodać reguły i aliasy, więc wczytujemy obie listy na nowo.
+      load()
+      loadAliases()
+    })
   }
 
   function handleSaveIdle() {
@@ -344,6 +373,31 @@ function Settings() {
               : 'Działa tylko w zainstalowanej aplikacji.'}
           </p>
         </div>
+      </div>
+
+      <div className="card">
+        <h2>Kopia reguł</h2>
+        <div className="backup-row">
+          <span className="backup-label">Eksport</span>
+          <button type="button" className="btn-secondary" onClick={() => handleExport('json')}>
+            Zapisz JSON
+          </button>
+          <button type="button" className="btn-secondary" onClick={() => handleExport('csv')}>
+            Zapisz CSV
+          </button>
+        </div>
+        <div className="backup-row">
+          <span className="backup-label">Import</span>
+          <button type="button" className="btn-secondary" onClick={handleImport}>
+            Wczytaj z pliku…
+          </button>
+        </div>
+        {backupMessage && <p className="card-caption backup-status">{backupMessage}</p>}
+        {backupError && <p className="rule-error backup-status">{backupError}</p>}
+        <p className="card-hint">
+          Eksport zawiera programy, strony i aliasy. Import dodaje tylko nowe reguły, istniejących
+          nie zmienia. Obsługuje pliki .json i .csv.
+        </p>
       </div>
 
       <div className="card">
