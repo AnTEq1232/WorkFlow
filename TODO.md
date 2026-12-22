@@ -20,8 +20,9 @@
   - [x] Autostart toggle
   - [x] Site rules with `*` wildcard (`matchesSiteRule`, used in `classify`)
   - [x] Editing an existing rule in Settings (`updateRule` moves history and alias, name collisions blocked)
-  - [ ] Import rules from JSON and CSV
-  - [ ] Export CSV (rules only; dates + rules with a date range)
+  - [x] Import rules from JSON and CSV
+  - [x] Export rules to JSON and CSV
+  - [ ] Export CSV of usage (dates + rules with a date range)
 - [ ] Stage C: goals and stats
   - [ ] Daily goal (one goal for every day) on "Dziś" + notification
   - [ ] Week: per-program chart + list

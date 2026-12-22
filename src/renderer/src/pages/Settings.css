@@ -296,3 +296,24 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* Kopia reguł: eksport i import */
+.backup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup-row + .backup-row {
+  margin-top: 12px;
+}
+
+.backup-label {
+  width: 60px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.backup-status {
+  margin-top: 12px;
+}
