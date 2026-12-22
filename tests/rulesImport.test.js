@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseRulesJson, parseRulesCsv } from '../src/core/rulesImport.js'
+import { parseRulesJson, parseRulesCsv, planImport } from '../src/core/rulesImport.js'
 import { rulesToJson, rulesToCsv } from '../src/core/rulesExport.js'
 
 describe('parseRulesJson', () => {
@@ -96,5 +96,44 @@ describe('parseRulesCsv', () => {
   it('odrzuca plik bez naglowka kind i value', () => {
     expect(() => parseRulesCsv('')).toThrow('Invalid file')
     expect(() => parseRulesCsv('cos;innego\nx;y\n')).toThrow('Invalid file')
+  })
+})
+
+describe('planImport', () => {
+  const claudeApp = { kind: 'apps', value: 'Claude', alias: '' }
+  const githubSite = { kind: 'sites', value: 'GitHub', alias: 'Praca' }
+
+  it('nowe reguly trafiaja do dodania', () => {
+    expect(planImport([claudeApp, githubSite], { apps: [], sites: [] })).toEqual({
+      toAdd: [claudeApp, githubSite],
+      skipped: 0
+    })
+  })
+
+  it('pomija regule, ktora juz jest', () => {
+    expect(planImport([claudeApp, githubSite], { apps: ['Claude'], sites: [] })).toEqual({
+      toAdd: [githubSite],
+      skipped: 1
+    })
+  })
+
+  it('pomija wartosc, ktora jest juz w innym rodzaju', () => {
+    const claudeSite = { kind: 'sites', value: 'Claude', alias: '' }
+    expect(planImport([claudeSite], { apps: ['Claude'], sites: [] })).toEqual({
+      toAdd: [],
+      skipped: 1
+    })
+  })
+
+  it('pomija powtorke w pliku i zostawia pierwsze wystapienie', () => {
+    const again = { kind: 'apps', value: 'Claude', alias: 'AI' }
+    expect(planImport([claudeApp, again], { apps: [], sites: [] })).toEqual({
+      toAdd: [claudeApp],
+      skipped: 1
+    })
+  })
+
+  it('pusta lista daje pusty plan', () => {
+    expect(planImport([], { apps: ['Claude'], sites: [] })).toEqual({ toAdd: [], skipped: 0 })
   })
 })

@@ -111,3 +111,22 @@ export function parseRulesCsv(text) {
   }
   return { items, invalid }
 }
+
+// Decyduje, które pozycje z pliku dodać. Pomija wartości, które już są w apps albo sites
+// (tak jak updateRule, wartość musi być unikalna między rodzajami), oraz powtórki w pliku.
+// Alias istniejącej reguły się nie zmienia. Zwraca { toAdd, skipped }.
+export function planImport(items, existing) {
+  const taken = new Set([...existing.apps, ...existing.sites])
+  const toAdd = []
+  let skipped = 0
+  for (const item of items) {
+    if (taken.has(item.value)) {
+      skipped++
+      continue
+    }
+    // Zajmujemy wartość, żeby powtórka z pliku nie przeszła drugi raz.
+    taken.add(item.value)
+    toAdd.push(item)
+  }
+  return { toAdd, skipped }
+}
