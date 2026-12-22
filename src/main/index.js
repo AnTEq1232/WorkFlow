@@ -1,5 +1,6 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
-import { join } from 'path'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { join, extname } from 'path'
+import { readFileSync, writeFileSync } from 'fs'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
@@ -7,6 +8,8 @@ import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } f
 import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
+import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
+import { parseRulesJson, parseRulesCsv, planImport } from '../core/rulesImport.js'
 
 let isQuitting = false
 let mainWindow = null
@@ -104,6 +107,48 @@ if (!gotLock) {
     ipcMain.handle('set-alias', (event, label, alias) => {
       db.setAlias(label, alias)
       return db.getAliases()
+    })
+
+    // Eksport reguł (z aliasami) do pliku JSON albo CSV, miejsce wybiera użytkownik.
+    ipcMain.handle('export-rules', async (event, format) => {
+      if (format !== 'json' && format !== 'csv') return { ok: false, reason: 'format' }
+      const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: `workflow-rules.${format}`,
+        filters: [{ name: format.toUpperCase(), extensions: [format] }]
+      })
+      if (canceled || !filePath) return { ok: false, canceled: true }
+      const rules = db.getRules()
+      const aliases = db.getAliases()
+      const text = format === 'csv' ? rulesToCsv(rules, aliases) : rulesToJson(rules, aliases)
+      try {
+        writeFileSync(filePath, text, 'utf8')
+      } catch {
+        return { ok: false, reason: 'write' }
+      }
+      return { ok: true }
+    })
+
+    // Import reguł z pliku JSON albo CSV (format po rozszerzeniu). Istniejących nie zmienia.
+    ipcMain.handle('import-rules', async () => {
+      const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+        properties: ['openFile'],
+        filters: [{ name: 'Reguły (JSON, CSV)', extensions: ['json', 'csv'] }]
+      })
+      if (canceled || filePaths.length === 0) return { ok: false, canceled: true }
+      let parsed
+      try {
+        const text = readFileSync(filePaths[0], 'utf8')
+        const isCsv = extname(filePaths[0]).toLowerCase() === '.csv'
+        parsed = isCsv ? parseRulesCsv(text) : parseRulesJson(text)
+      } catch {
+        return { ok: false, reason: 'invalid' }
+      }
+      const { toAdd, skipped } = planImport(parsed.items, db.getRules())
+      for (const item of toAdd) {
+        db.addRule(item.kind, item.value)
+        if (item.alias) db.setAlias(item.value, item.alias)
+      }
+      return { ok: true, added: toAdd.length, skipped, invalid: parsed.invalid }
     })
 
     startSampler(db)

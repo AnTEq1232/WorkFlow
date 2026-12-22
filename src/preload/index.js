@@ -19,7 +19,9 @@ const api = {
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
   setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled),
   getAliases: () => ipcRenderer.invoke('get-aliases'),
-  setAlias: (label, alias) => ipcRenderer.invoke('set-alias', label, alias)
+  setAlias: (label, alias) => ipcRenderer.invoke('set-alias', label, alias),
+  exportRules: (format) => ipcRenderer.invoke('export-rules', format),
+  importRules: () => ipcRenderer.invoke('import-rules')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
