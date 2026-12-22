@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseRulesJson } from '../src/core/rulesImport.js'
-import { rulesToJson } from '../src/core/rulesExport.js'
+import { parseRulesJson, parseRulesCsv } from '../src/core/rulesImport.js'
+import { rulesToJson, rulesToCsv } from '../src/core/rulesExport.js'
 
 describe('parseRulesJson', () => {
   it('czyta plik z eksportu', () => {
@@ -43,5 +43,58 @@ describe('parseRulesJson', () => {
     expect(parseRulesJson('{ "apps": ["constructor"], "aliases": {} }').items).toEqual([
       { kind: 'apps', value: 'constructor', alias: '' }
     ])
+  })
+})
+
+describe('parseRulesCsv', () => {
+  it('czyta plik z eksportu (BOM, cudzyslowy, srednik w srodku)', () => {
+    const text = rulesToCsv(
+      { apps: ['Claude'], sites: ['github*workflow', 'a;b', 'a "b" c'] },
+      { 'github*workflow': 'Praca' }
+    )
+    expect(parseRulesCsv(text)).toEqual({
+      items: [
+        { kind: 'apps', value: 'Claude', alias: '' },
+        { kind: 'sites', value: 'github*workflow', alias: 'Praca' },
+        { kind: 'sites', value: 'a;b', alias: '' },
+        { kind: 'sites', value: 'a "b" c', alias: '' }
+      ],
+      invalid: 0
+    })
+  })
+
+  it('dziala z LF i bez BOM', () => {
+    expect(parseRulesCsv('kind;value;alias\napps;Claude;AI\n')).toEqual({
+      items: [{ kind: 'apps', value: 'Claude', alias: 'AI' }],
+      invalid: 0
+    })
+  })
+
+  it('rozpoznaje przecinek jako separator z naglowka', () => {
+    expect(parseRulesCsv('kind,value,alias\nsites,GitHub,Praca\n').items).toEqual([
+      { kind: 'sites', value: 'GitHub', alias: 'Praca' }
+    ])
+  })
+
+  it('odrzuca nieznany rodzaj', () => {
+    expect(parseRulesCsv('kind;value;alias\nfoo;X;\napps;Y;\n')).toEqual({
+      items: [{ kind: 'apps', value: 'Y', alias: '' }],
+      invalid: 1
+    })
+  })
+
+  it('liczy pusta wartosc, a pustych linii nie', () => {
+    expect(parseRulesCsv('kind;value;alias\napps;  ;\n\n')).toEqual({ items: [], invalid: 1 })
+  })
+
+  it('dziala bez kolumny alias i z inna kolejnoscia kolumn', () => {
+    expect(parseRulesCsv('value;kind\nClaude;apps\n').items).toEqual([
+      { kind: 'apps', value: 'Claude', alias: '' }
+    ])
+  })
+
+  it('odrzuca plik bez naglowka kind i value', () => {
+    expect(() => parseRulesCsv('')).toThrow('Invalid file')
+    expect(() => parseRulesCsv('cos;innego\nx;y\n')).toThrow('Invalid file')
   })
 })

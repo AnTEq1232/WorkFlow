@@ -40,3 +40,74 @@ export function parseRulesJson(text) {
   }
   return { items, invalid }
 }
+
+// Dzieli tekst CSV na wiersze i pola. W cudzysłowie separator i nowa linia są zwykłym tekstem,
+// a "" w cudzysłowie to jeden cudzysłów.
+function splitCsv(text, separator) {
+  const rows = []
+  let row = []
+  let field = ''
+  let inQuotes = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"'
+          i++
+        } else {
+          inQuotes = false
+        }
+      } else {
+        field += c
+      }
+    } else if (c === '"') {
+      inQuotes = true
+    } else if (c === separator) {
+      row.push(field)
+      field = ''
+    } else if (c === '\n') {
+      row.push(field)
+      rows.push(row)
+      row = []
+      field = ''
+    } else if (c !== '\r') {
+      field += c
+    }
+  }
+  // Ostatni wiersz bez końca linii.
+  if (field !== '' || row.length > 0) {
+    row.push(field)
+    rows.push(row)
+  }
+  return rows
+}
+
+// Import reguł z pliku CSV (takiego jak z rulesToCsv). Zwraca { items, invalid } jak parseRulesJson.
+// Separator (; albo ,) rozpoznaje z nagłówka, a kolumny po nazwach, więc kolejność jest dowolna.
+export function parseRulesCsv(text) {
+  const clean = text.replace(/^\ufeff/, '')
+  const firstLine = clean.split('\n')[0]
+  const separator = firstLine.includes(';') ? ';' : ','
+  const rows = splitCsv(clean, separator).filter((row) => row.some((cell) => cell.trim() !== ''))
+  if (rows.length === 0) throw new Error('Invalid file')
+
+  const header = rows[0].map((name) => name.trim().toLowerCase())
+  const kindAt = header.indexOf('kind')
+  const valueAt = header.indexOf('value')
+  const aliasAt = header.indexOf('alias')
+  if (kindAt === -1 || valueAt === -1) throw new Error('Invalid file')
+
+  const items = []
+  let invalid = 0
+  for (const row of rows.slice(1)) {
+    const kind = (row[kindAt] ?? '').trim().toLowerCase()
+    const value = (row[valueAt] ?? '').trim()
+    if (!['apps', 'sites'].includes(kind) || value === '') {
+      invalid++
+      continue
+    }
+    items.push({ kind, value, alias: aliasAt === -1 ? '' : (row[aliasAt] ?? '').trim() })
+  }
+  return { items, invalid }
+}
