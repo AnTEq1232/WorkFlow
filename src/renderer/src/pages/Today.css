@@ -44,3 +44,9 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Pasek celu w kafelku "Razem dzisiaj" */
+.goal-track {
+  flex: none;
+  width: 100%;
+}
