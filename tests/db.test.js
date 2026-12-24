@@ -114,6 +114,23 @@ describe('db', () => {
     expect(db.getAliases()).toEqual({})
   })
 
+  it('usuniecie nieistniejacej reguly nie kasuje aliasu', () => {
+    const db = createDb(':memory:')
+    db.addRule('apps', 'notes')
+    db.setAlias('notes', 'Notatki')
+    db.removeRule('sites', 'notes')
+    expect(db.getAliases()).toEqual({ notes: 'Notatki' })
+  })
+
+  it('alias zostaje, gdy ta sama nazwa jest w drugim rodzaju', () => {
+    const db = createDb(':memory:')
+    db.addRule('apps', 'github')
+    db.addRule('sites', 'github')
+    db.setAlias('github', 'GH')
+    db.removeRule('apps', 'github')
+    expect(db.getAliases()).toEqual({ github: 'GH' })
+  })
+
   it('updateRule zmienia nazwe reguly', () => {
     const db = createDb(':memory:')
     db.addRule('sites', 'GitHub')

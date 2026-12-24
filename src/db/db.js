@@ -69,9 +69,12 @@ export function createDb(filename) {
 
     removeRule(kind, value) {
       if (!KINDS.includes(kind)) throw new Error('Invalid kind')
-      // Razem z regułą kasujemy jej alias, żeby nic nie zostawało.
-      db.prepare('DELETE FROM aliases WHERE label = ?').run(value)
-      return db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+      const result = db.prepare('DELETE FROM rules WHERE kind = ? AND value = ?').run(kind, value)
+      // Alias kasujemy tylko, gdy coś usunięto i żadna reguła nie ma już tej nazwy.
+      if (result.changes > 0 && !db.prepare('SELECT 1 FROM rules WHERE value = ?').get(value)) {
+        db.prepare('DELETE FROM aliases WHERE label = ?').run(value)
+      }
+      return result
     },
 
     // Zmienia wartość reguły i przenosi za nią historię oraz alias.
