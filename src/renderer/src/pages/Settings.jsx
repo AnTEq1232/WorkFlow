@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
+import { getToday } from '../../../core/date'
 import './Settings.css'
+
+const USAGE_ERRORS = {
+  range: 'Wybierz poprawne daty: „od” nie może być później niż „do”.',
+  empty: 'Brak danych z tych dni.',
+  write: 'Nie udało się zapisać pliku.'
+}
 
 const RULE_ERRORS = {
   empty: 'Nazwa nie może być pusta',
@@ -20,6 +27,9 @@ function Settings() {
   const [goalHours, setGoalHours] = useState('0')
   const [goalMinutes, setGoalMinutes] = useState('0')
   const [goalSaved, setGoalSaved] = useState(false)
+  const [usageFrom, setUsageFrom] = useState(() => `${getToday().slice(0, 8)}01`)
+  const [usageTo, setUsageTo] = useState(getToday)
+  const [usageStatus, setUsageStatus] = useState(null) // { ok, text }
   const [backupMessage, setBackupMessage] = useState('')
   const [backupError, setBackupError] = useState('')
   const [aliases, setAliases] = useState({})
@@ -94,6 +104,15 @@ function Settings() {
     window.api.exportRules(format).then((result) => {
       if (result.ok) setBackupMessage('Zapisano ✓')
       else if (!result.canceled) setBackupError('Nie udało się zapisać pliku.')
+    })
+  }
+
+  function handleExportUsage() {
+    setUsageStatus(null)
+    window.api.exportUsage(usageFrom, usageTo).then((result) => {
+      if (result.canceled) return
+      const text = result.ok ? 'Zapisano ✓' : USAGE_ERRORS[result.reason]
+      setUsageStatus({ ok: result.ok, text })
     })
   }
 
@@ -443,6 +462,29 @@ function Settings() {
         <p className="card-hint">
           Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
         </p>
+      </div>
+
+      <div className="card">
+        <h2>Eksport czasu</h2>
+        <div className="rule-form idle-form">
+          <label className="idle-field">
+            <span className="idle-unit">od</span>
+            <input type="date" value={usageFrom} onChange={(e) => setUsageFrom(e.target.value)} />
+          </label>
+          <label className="idle-field">
+            <span className="idle-unit">do</span>
+            <input type="date" value={usageTo} onChange={(e) => setUsageTo(e.target.value)} />
+          </label>
+          <button type="button" className="btn-primary" onClick={handleExportUsage}>
+            Zapisz CSV
+          </button>
+        </div>
+        {usageStatus && (
+          <p className={`backup-status ${usageStatus.ok ? 'card-caption' : 'rule-error'}`}>
+            {usageStatus.text}
+          </p>
+        )}
+        <p className="card-hint">Czas dzień po dniu dla każdego programu i strony, do Excela.</p>
       </div>
 
       <div className="card">
