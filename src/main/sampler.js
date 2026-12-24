@@ -30,6 +30,7 @@ export function startSampler(db, pause, onTick) {
     const now = Date.now()
     const elapsed = getElapsedSeconds(lastTick, now)
     lastTick = now
+    const skip = pause.takeSkip()
     const okno = await activeWindow()
     const today = getToday()
     const rules = db.getRules()
@@ -37,7 +38,7 @@ export function startSampler(db, pause, onTick) {
     // Przed sprawdzeniem okna, żeby działało też przy zablokowanym ekranie.
     onTick?.(today)
     // W pauzie nie liczymy czasu i nie zapamiętujemy okien.
-    if (!okno || pause.isPaused()) {
+    if (!okno || skip) {
       return
     }
     recent = addRecent(recent, { processName: okno.owner.name, title: okno.title })
