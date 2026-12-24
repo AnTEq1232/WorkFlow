@@ -133,6 +133,10 @@
   width: 100px;
 }
 
+.rule-form .idle-field input[type='date'] {
+  width: 160px;
+}
+
 .idle-unit {
   font-size: 14px;
   color: var(--muted);

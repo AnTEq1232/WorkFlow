@@ -12,6 +12,7 @@ import { parseIdleLimit } from '../core/idleLimit.js'
 import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
 import { parseRulesJson, parseRulesCsv, planImport } from '../core/rulesImport.js'
+import { isValidRange, usageToCsv } from '../core/usageExport.js'
 
 let isQuitting = false
 let mainWindow = null
@@ -132,6 +133,24 @@ if (!gotLock) {
       const text = format === 'csv' ? rulesToCsv(rules, aliases) : rulesToJson(rules, aliases)
       try {
         writeFileSync(filePath, text, 'utf8')
+      } catch {
+        return { ok: false, reason: 'write' }
+      }
+      return { ok: true }
+    })
+
+    // Eksport czasu z wybranych dni do pliku CSV.
+    ipcMain.handle('export-usage', async (event, from, to) => {
+      if (!isValidRange(from, to)) return { ok: false, reason: 'range' }
+      const rows = db.getRange(from, to)
+      if (rows.length === 0) return { ok: false, reason: 'empty' }
+      const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: `workflow-time-${from}_${to}.csv`,
+        filters: [{ name: 'CSV', extensions: ['csv'] }]
+      })
+      if (canceled || !filePath) return { ok: false, canceled: true }
+      try {
+        writeFileSync(filePath, usageToCsv(rows, db.getAliases()), 'utf8')
       } catch {
         return { ok: false, reason: 'write' }
       }
