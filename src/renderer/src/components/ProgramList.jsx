@@ -1,3 +1,5 @@
+// Projekt nie używa PropTypes.
+/* eslint-disable react/prop-types */
 import { toHours } from '../../../core/hours'
 import { getDisplayName } from '../../../core/aliases'
 import './ProgramList.css'
