@@ -17,4 +17,13 @@ describe('getDisplayName', () => {
   it('zwraca label, gdy mapy jeszcze nie ma (undefined)', () => {
     expect(getDisplayName('GitHub', undefined)).toBe('GitHub')
   })
+
+  it('nazwa jak wbudowana funkcja obiektu nie jest aliasem', () => {
+    expect(getDisplayName('toString', {})).toBe('toString')
+  })
+
+  it('pusty wpis (null albo undefined) nie zastepuje nazwy', () => {
+    expect(getDisplayName('GitHub', { GitHub: null })).toBe('GitHub')
+    expect(getDisplayName('GitHub', { GitHub: undefined })).toBe('GitHub')
+  })
 })

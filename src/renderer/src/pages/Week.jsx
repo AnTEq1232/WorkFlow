@@ -10,14 +10,22 @@ function Week() {
   const [data, setData] = useState([])
   const [programs, setPrograms] = useState([])
   const [aliases, setAliases] = useState({})
+  const [loadError, setLoadError] = useState(false)
+  const [aliasError, setAliasError] = useState(false)
 
   useEffect(() => {
     const days = getWeekDays()
-    window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
-      setData(sumByDay(rows, days))
-      setPrograms(sumByLabel(rows))
-    })
-    window.api.getAliases().then(setAliases)
+    window.api
+      .getRange(days[0], days[days.length - 1])
+      .then((rows) => {
+        setData(sumByDay(rows, days))
+        setPrograms(sumByLabel(rows))
+      })
+      .catch(() => setLoadError(true))
+    window.api
+      .getAliases()
+      .then(setAliases)
+      .catch(() => setAliasError(true))
   }, [])
 
   const total = data.reduce((sum, item) => sum + item.seconds, 0)
@@ -41,15 +49,18 @@ function Week() {
         <p>{getCurrentWeekRange()}</p>
       </header>
 
+      {loadError && <p className="load-error">Nie udało się wczytać danych z tego tygodnia.</p>}
+      {aliasError && <p className="load-error">Nie udało się wczytać własnych nazw.</p>}
+
       <div className="stats">
         <div className="stat-card">
           <span className="stat-label">Razem w tygodniu</span>
-          <strong className="stat-value">{toHours(total)}</strong>
+          <strong className="stat-value">{loadError ? '—' : toHours(total)}</strong>
           <span className="stat-note">suma z 7 dni</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Średnio na dzień</span>
-          <strong className="stat-value">{toHours(total / 7)}</strong>
+          <strong className="stat-value">{loadError ? '—' : toHours(total / 7)}</strong>
           <span className="stat-note">liczone z wszystkich 7 dni</span>
         </div>
         <div className="stat-card">
@@ -80,7 +91,9 @@ function Week() {
       <div className="card">
         <h2>Czas według programów</h2>
         {programs.length === 0 ? (
-          <p className="empty-note">Brak danych w tym tygodniu.</p>
+          <p className="empty-note">
+            {loadError ? 'Brak możliwości odczytu.' : 'Brak danych w tym tygodniu.'}
+          </p>
         ) : (
           <ProgramList items={programs} aliases={aliases} />
         )}

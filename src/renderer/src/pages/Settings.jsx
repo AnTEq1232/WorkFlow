@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
+import { aliasOf } from '../../../core/rulesExport'
 import './Settings.css'
 
 const SAVE_ERROR = 'Nie udało się zapisać pliku.'
@@ -29,6 +30,8 @@ function Settings() {
   const [goalHours, setGoalHours] = useState('0')
   const [goalMinutes, setGoalMinutes] = useState('0')
   const [goalSaved, setGoalSaved] = useState(false)
+  const [goalError, setGoalError] = useState('')
+  const [goalLoading, setGoalLoading] = useState(true)
   const [usageFrom, setUsageFrom] = useState(() => `${getToday().slice(0, 8)}01`)
   const [usageTo, setUsageTo] = useState(getToday)
   const [usageStatus, setUsageStatus] = useState(null) // { ok, text }
@@ -59,7 +62,11 @@ function Settings() {
   }
 
   useEffect(() => {
-    window.api.getDailyGoal().then(showGoal)
+    window.api
+      .getDailyGoal()
+      .then(showGoal)
+      .catch(() => setGoalError('Nie udało się wczytać celu.'))
+      .finally(() => setGoalLoading(false))
   }, [])
 
   useEffect(() => {
@@ -137,10 +144,14 @@ function Settings() {
   }
 
   function handleSaveGoal() {
-    window.api.setDailyGoal(goalHours, goalMinutes).then((saved) => {
-      showGoal(saved)
-      setGoalSaved(true)
-    })
+    setGoalError('')
+    window.api
+      .setDailyGoal(goalHours, goalMinutes)
+      .then((saved) => {
+        showGoal(saved)
+        setGoalSaved(true)
+      })
+      .catch(() => setGoalError('Nie udało się zapisać celu.'))
   }
 
   function handleSaveIdle() {
@@ -162,7 +173,7 @@ function Settings() {
   function handleStartEdit(kind, value) {
     setRuleEditing(null)
     setEditing(`${kind}|${value}`)
-    setDraft(aliases[value] ?? '')
+    setDraft(aliasOf(aliases, value))
   }
 
   // setAlias zwraca całą mapę aliasów. Pusty tekst kasuje alias.
@@ -195,7 +206,7 @@ function Settings() {
   }
 
   function renderRule(kind, value) {
-    const alias = aliases[value]
+    const alias = aliasOf(aliases, value)
     const isEditing = editing === `${kind}|${value}`
     const isRuleEditing = ruleEditing === `${kind}|${value}`
 
@@ -258,7 +269,7 @@ function Settings() {
           />
         ) : (
           <span className="rule-label" title={value}>
-            <span className="rule-name">{alias ?? value}</span>
+            <span className="rule-name">{alias || value}</span>
             {alias && <span className="rule-original">{value}</span>}
           </span>
         )}
@@ -434,6 +445,7 @@ function Settings() {
               min="0"
               max="24"
               aria-label="Godziny"
+              disabled={goalLoading}
               value={goalHours}
               onChange={(e) => {
                 setGoalHours(e.target.value)
@@ -448,6 +460,7 @@ function Settings() {
               min="0"
               max="59"
               aria-label="Minuty"
+              disabled={goalLoading}
               value={goalMinutes}
               onChange={(e) => {
                 setGoalMinutes(e.target.value)
@@ -456,10 +469,16 @@ function Settings() {
             />
             <span className="idle-unit">min</span>
           </div>
-          <button type="button" className="btn-primary" onClick={handleSaveGoal}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={handleSaveGoal}
+            disabled={goalLoading}
+          >
             Zapisz
           </button>
           {goalSaved && <span className="card-caption">zapisano ✓</span>}
+          {goalError && <span className="rule-error">{goalError}</span>}
         </div>
         <p className="card-hint">
           Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.

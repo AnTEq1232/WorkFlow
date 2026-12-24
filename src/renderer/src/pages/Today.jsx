@@ -13,12 +13,16 @@ function Today() {
   const [aliases, setAliases] = useState({})
   const [goal, setGoal] = useState(0)
 
+  // Aliasy i cel zmieniają się tylko w Ustawieniach, więc wystarczy wczytać je raz po wejściu.
+  useEffect(() => {
+    window.api.getAliases().then(setAliases)
+    window.api.getDailyGoal().then(setGoal)
+  }, [])
+
   useEffect(() => {
     const load = () => {
       window.api.getToday().then(setItems)
       window.api.getLastActivity().then(setLast)
-      window.api.getAliases().then(setAliases)
-      window.api.getDailyGoal().then(setGoal)
     }
     load()
     const id = setInterval(load, 1000)
