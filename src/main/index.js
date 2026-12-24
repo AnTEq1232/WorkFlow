@@ -5,9 +5,11 @@ import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
-import { createTray } from './tray.js'
+import { createTray, updateTrayTooltip } from './tray.js'
+import { createGoalNotifier } from './goalNotifier.js'
 import { getToday } from '../core/date.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
+import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
 import { parseRulesJson, parseRulesCsv, planImport } from '../core/rulesImport.js'
 
@@ -92,6 +94,14 @@ if (!gotLock) {
       db.setSetting('idleLimit', limit)
       return limit
     })
+    ipcMain.handle('get-daily-goal', () => {
+      return parseStoredGoal(db.getSetting('dailyGoalMinutes', '0'))
+    })
+    ipcMain.handle('set-daily-goal', (event, hoursText, minutesText) => {
+      const goal = parseGoal(hoursText, minutesText)
+      db.setSetting('dailyGoalMinutes', goal)
+      return goal
+    })
     ipcMain.handle('get-autostart', () => ({
       enabled: app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin,
       available: !is.dev
@@ -151,15 +161,12 @@ if (!gotLock) {
       return { ok: true, added: toAdd.length, skipped, invalid: parsed.invalid }
     })
 
-    startSampler(db)
-
     // Start with Windows (installed app only, not in dev)
     if (!is.dev && db.getSetting('autostartInitialized', 'false') !== 'true') {
       app.setLoginItemSettings({ openAtLogin: true, args: AUTOSTART_ARGS })
       db.setSetting('autostartInitialized', 'true')
     }
 
-    // Set app user model id for windows
     // Default open or close DevTools by F12 in development
     // and ignore CommandOrControl + R in production.
     // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
@@ -172,7 +179,15 @@ if (!gotLock) {
     })
 
     mainWindow = createWindow()
-    createTray(icon, mainWindow)
+    const tray = createTray(icon, mainWindow)
+
+    // Bez tego Windows nie pokaże powiadomień od aplikacji.
+    app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')
+    const notifyGoal = createGoalNotifier(db, icon)
+    startSampler(db, (today) => {
+      notifyGoal(today)
+      updateTrayTooltip(tray, db, today)
+    })
 
     mainWindow.on('close', (event) => {
       if (!isQuitting) {

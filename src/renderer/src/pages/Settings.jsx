@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
+import { splitGoal } from '../../../core/dailyGoal'
 import './Settings.css'
 
 const RULE_ERRORS = {
@@ -16,6 +17,9 @@ function Settings() {
   const [idleMinutes, setIdleMinutes] = useState('5')
   const [idleSaved, setIdleSaved] = useState(false)
   const [autostart, setAutostart] = useState({ enabled: false, available: false })
+  const [goalHours, setGoalHours] = useState('0')
+  const [goalMinutes, setGoalMinutes] = useState('0')
+  const [goalSaved, setGoalSaved] = useState(false)
   const [backupMessage, setBackupMessage] = useState('')
   const [backupError, setBackupError] = useState('')
   const [aliases, setAliases] = useState({})
@@ -35,6 +39,24 @@ function Settings() {
   useEffect(() => {
     window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
   }, [])
+
+  const showGoal = (total) => {
+    const { hours, minutes } = splitGoal(total)
+    setGoalHours(String(hours))
+    setGoalMinutes(String(minutes))
+  }
+
+  useEffect(() => {
+    window.api.getDailyGoal().then(showGoal)
+  }, [])
+
+  useEffect(() => {
+    if (!goalSaved) {
+      return
+    }
+    const id = setTimeout(() => setGoalSaved(false), 2000)
+    return () => clearTimeout(id)
+  }, [goalSaved])
 
   useEffect(() => {
     if (!idleSaved) {
@@ -90,6 +112,13 @@ function Settings() {
       // Import mógł dodać reguły i aliasy, więc wczytujemy obie listy na nowo.
       load()
       loadAliases()
+    })
+  }
+
+  function handleSaveGoal() {
+    window.api.setDailyGoal(goalHours, goalMinutes).then((saved) => {
+      showGoal(saved)
+      setGoalSaved(true)
     })
   }
 
@@ -373,6 +402,47 @@ function Settings() {
               : 'Działa tylko w zainstalowanej aplikacji.'}
           </p>
         </div>
+      </div>
+
+      <div className="card">
+        <h2>Cel dzienny</h2>
+        <div className="rule-form idle-form">
+          <div className="idle-field">
+            <input
+              type="number"
+              min="0"
+              max="24"
+              aria-label="Godziny"
+              value={goalHours}
+              onChange={(e) => {
+                setGoalHours(e.target.value)
+                setGoalSaved(false)
+              }}
+            />
+            <span className="idle-unit">h</span>
+          </div>
+          <div className="idle-field">
+            <input
+              type="number"
+              min="0"
+              max="59"
+              aria-label="Minuty"
+              value={goalMinutes}
+              onChange={(e) => {
+                setGoalMinutes(e.target.value)
+                setGoalSaved(false)
+              }}
+            />
+            <span className="idle-unit">min</span>
+          </div>
+          <button type="button" className="btn-primary" onClick={handleSaveGoal}>
+            Zapisz
+          </button>
+          {goalSaved && <span className="card-caption">zapisano ✓</span>}
+        </div>
+        <p className="card-hint">
+          Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
+        </p>
       </div>
 
       <div className="card">

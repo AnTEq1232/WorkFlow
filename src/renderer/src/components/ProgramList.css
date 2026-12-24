@@ -1,0 +1,46 @@
+.program-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.program-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.program-name {
+  width: 170px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bar-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.program-percent {
+  width: 40px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.program-time {
+  width: 98px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+}
