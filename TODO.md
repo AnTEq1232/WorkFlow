@@ -23,14 +23,18 @@
   - [x] Import rules from JSON and CSV
   - [x] Export rules to JSON and CSV
   - [ ] Export CSV of usage (dates + rules with a date range)
+  - [ ] Full data backup and restore (usage, rules, aliases, settings)
 - [ ] Stage C: goals and stats
   - [ ] Daily goal (one goal for every day) on "Dziś" + notification
   - [ ] Week: per-program chart + list
   - [ ] Hours in the tray tooltip
+  - [ ] Week: browse previous weeks
+  - [ ] "Pause tracking" in the tray menu
 - [ ] Stage D: look (can move to 1.2)
   - [ ] Dark theme following Windows
   - [ ] First-run screen
 - [ ] Stage E: release
+  - [x] CI on GitHub Actions (tests, lint, build)
   - [ ] GIF demo in README
   - [ ] Version 1.1.0 + GitHub Release
 
