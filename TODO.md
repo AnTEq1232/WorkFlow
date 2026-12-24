@@ -40,6 +40,8 @@
 ## Next features
 
 - [ ] First-run screen (version 1.2)
+- [x] Week: average per day counts only days that have passed (version 1.2)
+- [x] App rules match by executable file name, e.g. `Code.exe` (version 1.2)
 - [ ] Browser extension (Brave) that sends the active tab URL to the app
       (`active-win` returns `url` only on macOS, so on Windows we need our own extension;
       titles like `... · user/repo – Brave` do not contain the site name, so rules like "GitHub" miss them)

@@ -1,12 +1,8 @@
 ## What's new
 
-- **Daily goal** with a progress bar on the Today screen and a notification when you reach it.
-- **Week screen:** time per program and browsing previous weeks.
-- **Pause tracking** from the tray menu; today's hours show in the tray tooltip.
-- **Dark theme** that follows Windows.
-- **Rules:** display names, `*` wildcards for websites, editing, import and export (JSON/CSV).
-- **Data:** usage export to CSV and full backup and restore.
-- **Settings:** idle limit and start with Windows.
+- **First-run screen:** pick the programs and websites to count and set an optional daily goal. It is shown only to new users.
+- **Fixed:** program rules written as a file name (for example `Code.exe`) now work on Windows.
+- **Fixed:** the weekly average counts only the days that have already passed.
 
 ## Install
 

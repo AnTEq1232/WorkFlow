@@ -17,6 +17,7 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 - Ignores idle time (after 5 minutes without input).
 - Shows today's hours and weekly charts (Monday to Sunday) with time per program, including previous weeks.
 - Daily goal with a progress bar and a notification.
+- First-run screen with suggested programs, websites and a daily goal.
 - Pause tracking from the tray menu; dark theme follows Windows.
 - Export usage to CSV, back up and restore all data.
 - Settings list recently detected windows, so you can add a rule in two clicks.
@@ -26,8 +27,8 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 ## Download and install
 
 1. Open the [latest release](https://github.com/AnTEq1232/WorkFlow/releases/latest).
-2. Download `WorkFlow-1.1.0-setup.exe` and run it.
-3. Open **Settings** and add the programs and websites you want to count.
+2. Download the setup file (`WorkFlow-<version>-setup.exe`) and run it.
+3. On the first start, pick the programs and websites you want to count. You can change them later in **Settings**.
 
 The installer is not code-signed, so Windows SmartScreen or your antivirus may show a warning. The app is built from the source in this repository.
 
@@ -72,4 +73,4 @@ npm run dev
 
 ## Roadmap
 
-First-run screen, browser extension for URL detection, monthly and yearly views, login and multi-device sync.
+Browser extension for URL detection, monthly and yearly views, login and multi-device sync.
