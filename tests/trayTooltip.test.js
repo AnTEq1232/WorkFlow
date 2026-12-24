@@ -9,4 +9,8 @@ describe('trayTooltip', () => {
   it('dokleja cel, gdy jest wlaczony', () => {
     expect(trayTooltip(600, 390)).toBe('WorkFlow – dziś 10 min / 6 h 30 min')
   })
+
+  it('dopisuje pauze', () => {
+    expect(trayTooltip(600, 0, true)).toBe('WorkFlow – dziś 10 min (wstrzymane)')
+  })
 })
