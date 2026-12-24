@@ -3,6 +3,8 @@ import Database from 'better-sqlite3'
 // Tworzy bazę i zwraca funkcje do pracy z nią.
 // filename to ścieżka do pliku bazy albo ':memory:' (baza tylko w pamięci, do testów).
 const KINDS = ['apps', 'sites']
+// Ustawienia związane z tym komputerem: nie trafiają do kopii i przywracanie ich nie rusza.
+const LOCAL_SETTINGS = ['autostartInitialized']
 export function createDb(filename) {
   const db = new Database(filename)
 
@@ -130,6 +132,42 @@ export function createDb(filename) {
          ON CONFLICT(label) DO UPDATE SET alias = excluded.alias`
       ).run(label, trimmed)
     },
+
+    // Wszystkie dane do pełnej kopii.
+    dump() {
+      const settings = db
+        .prepare('SELECT key, value FROM settings')
+        .all()
+        .filter((row) => !LOCAL_SETTINGS.includes(row.key))
+      return {
+        usage: db.prepare('SELECT day, label, seconds FROM usage ORDER BY day, label').all(),
+        rules: this.getRules(),
+        aliases: this.getAliases(),
+        settings: Object.fromEntries(settings.map((row) => [row.key, row.value]))
+      }
+    },
+
+    // Zastępuje wszystkie dane danymi z kopii. Transakcja: wszystko albo nic.
+    restore: db.transaction(({ usage, rules, aliases, settings }) => {
+      const kept = LOCAL_SETTINGS.map(() => '?').join(',')
+      db.prepare('DELETE FROM usage').run()
+      db.prepare('DELETE FROM rules').run()
+      db.prepare('DELETE FROM aliases').run()
+      db.prepare(`DELETE FROM settings WHERE key NOT IN (${kept})`).run(...LOCAL_SETTINGS)
+
+      const addUsage = db.prepare('INSERT INTO usage (day, label, seconds) VALUES (?, ?, ?)')
+      for (const row of usage) addUsage.run(row.day, row.label, row.seconds)
+      const addRule = db.prepare('INSERT INTO rules (kind, value) VALUES (?, ?)')
+      for (const kind of KINDS) {
+        for (const value of rules[kind]) addRule.run(kind, value)
+      }
+      const addAlias = db.prepare('INSERT INTO aliases (label, alias) VALUES (?, ?)')
+      for (const [label, alias] of Object.entries(aliases)) addAlias.run(label, alias)
+      const addSetting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)')
+      for (const [key, value] of Object.entries(settings)) {
+        if (!LOCAL_SETTINGS.includes(key)) addSetting.run(key, value)
+      }
+    }),
 
     // Ustawienia: wartości są tekstem, liczby zamienia wywołujący (np. Number(...)).
     getSetting(key, defaultValue) {

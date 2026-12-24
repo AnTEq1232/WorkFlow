@@ -14,6 +14,7 @@ import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
 import { parseRulesJson, parseRulesCsv, planImport } from '../core/rulesImport.js'
 import { isValidRange, usageToCsv } from '../core/usageExport.js'
+import { backupToJson, parseBackup } from '../core/backup.js'
 
 let isQuitting = false
 let mainWindow = null
@@ -188,6 +189,52 @@ if (!gotLock) {
         if (item.alias) db.setAlias(item.value, item.alias)
       }
       return { ok: true, added: toAdd.length, skipped, invalid: parsed.invalid }
+    })
+
+    ipcMain.handle('export-backup', async () => {
+      const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+        defaultPath: `workflow-backup-${getToday()}.json`,
+        filters: [{ name: 'Kopia WorkFlow', extensions: ['json'] }]
+      })
+      if (canceled || !filePath) return { ok: false, canceled: true }
+      try {
+        writeFileSync(filePath, backupToJson(db.dump()), 'utf8')
+      } catch {
+        return { ok: false, reason: 'write' }
+      }
+      return { ok: true }
+    })
+
+    // Przywracanie zastępuje wszystkie dane, więc przed zmianą pytamy o potwierdzenie.
+    ipcMain.handle('restore-backup', async () => {
+      const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+        properties: ['openFile'],
+        filters: [{ name: 'Kopia WorkFlow', extensions: ['json'] }]
+      })
+      if (canceled || filePaths.length === 0) return { ok: false, canceled: true }
+      let backup
+      try {
+        backup = parseBackup(readFileSync(filePaths[0], 'utf8'))
+      } catch {
+        return { ok: false, reason: 'invalid' }
+      }
+      const days = new Set(backup.usage.map((row) => row.day)).size
+      const rules = backup.rules.apps.length + backup.rules.sites.length
+      const { response } = await dialog.showMessageBox(mainWindow, {
+        type: 'warning',
+        buttons: ['Anuluj', 'Zastąp dane'],
+        defaultId: 0,
+        cancelId: 0,
+        message: 'Zastąpić wszystkie dane danymi z kopii?',
+        detail: `W kopii: dni z czasem: ${days}, reguły: ${rules}. Obecny czas, reguły, nazwy i ustawienia zostaną usunięte.`
+      })
+      if (response !== 1) return { ok: false, canceled: true }
+      try {
+        db.restore(backup)
+      } catch {
+        return { ok: false, reason: 'restore' }
+      }
+      return { ok: true }
     })
 
     // Start with Windows (installed app only, not in dev)
