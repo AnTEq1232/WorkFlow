@@ -32,7 +32,6 @@
   - [ ] "Pause tracking" in the tray menu
 - [ ] Stage D: look (can move to 1.2)
   - [ ] Dark theme following Windows
-  - [ ] First-run screen
 - [ ] Stage E: release
   - [x] CI on GitHub Actions (tests, lint, build)
   - [ ] GIF demo in README
@@ -40,6 +39,7 @@
 
 ## Next features
 
+- [ ] First-run screen (version 1.2)
 - [ ] Browser extension (Brave) that sends the active tab URL to the app
       (`active-win` returns `url` only on macOS, so on Windows we need our own extension;
       titles like `... · user/repo – Brave` do not contain the site name, so rules like "GitHub" miss them)
