@@ -8,6 +8,7 @@ import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } f
 import { createTray, updateTrayTooltip } from './tray.js'
 import { createGoalNotifier } from './goalNotifier.js'
 import { getToday } from '../core/date.js'
+import { createPause } from '../core/pause.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
 import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
@@ -198,14 +199,16 @@ if (!gotLock) {
     })
 
     mainWindow = createWindow()
-    const tray = createTray(icon, mainWindow)
+    const pause = createPause()
+    const refreshTooltip = (today) => updateTrayTooltip(tray, db, today, pause.isPaused())
+    const tray = createTray(icon, mainWindow, pause, () => refreshTooltip(getToday()))
 
     // Bez tego Windows nie pokaże powiadomień od aplikacji.
     app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')
     const notifyGoal = createGoalNotifier(db, icon)
-    startSampler(db, (today) => {
+    startSampler(db, pause, (today) => {
       notifyGoal(today)
-      updateTrayTooltip(tray, db, today)
+      refreshTooltip(today)
     })
 
     mainWindow.on('close', (event) => {
