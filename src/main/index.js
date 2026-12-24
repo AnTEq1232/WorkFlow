@@ -5,7 +5,7 @@ import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
-import { createTray } from './tray.js'
+import { createTray, updateTrayTooltip } from './tray.js'
 import { createGoalNotifier } from './goalNotifier.js'
 import { getToday } from '../core/date.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
@@ -179,11 +179,15 @@ if (!gotLock) {
     })
 
     mainWindow = createWindow()
-    createTray(icon, mainWindow)
+    const tray = createTray(icon, mainWindow)
 
     // Bez tego Windows nie pokaże powiadomień od aplikacji.
     app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')
-    startSampler(db, createGoalNotifier(db, icon))
+    const notifyGoal = createGoalNotifier(db, icon)
+    startSampler(db, (today) => {
+      notifyGoal(today)
+      updateTrayTooltip(tray, db, today)
+    })
 
     mainWindow.on('close', (event) => {
       if (!isQuitting) {

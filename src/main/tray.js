@@ -1,11 +1,13 @@
 import { Tray, Menu, app } from 'electron'
+import { trayTooltip } from '../core/trayTooltip.js'
+import { parseStoredGoal } from '../core/dailyGoal.js'
 
 export function createTray(icon, mainWindow) {
   const tray = new Tray(icon)
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Otworz WorkTracer',
+      label: 'Otwórz WorkFlow',
       click: () => {
         mainWindow.show()
       }
@@ -21,4 +23,11 @@ export function createTray(icon, mainWindow) {
   tray.setToolTip('WorkFlow')
   tray.setContextMenu(menu)
   return tray
+}
+
+// Odświeża podpowiedź ikony czasem z dzisiaj (i celem, jeśli jest ustawiony).
+export function updateTrayTooltip(tray, db, today) {
+  const total = db.getDay(today).reduce((sum, row) => sum + row.seconds, 0)
+  const goal = parseStoredGoal(db.getSetting('dailyGoalMinutes', '0'))
+  tray.setToolTip(trayTooltip(total, goal))
 }
