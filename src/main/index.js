@@ -9,6 +9,7 @@ import { createTray, updateTrayTooltip } from './tray.js'
 import { createGoalNotifier } from './goalNotifier.js'
 import { getToday } from '../core/date.js'
 import { createPause } from '../core/pause.js'
+import { needsOnboarding, finishOnboarding } from '../core/onboarding.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
 import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
@@ -88,6 +89,8 @@ if (!gotLock) {
   app.whenReady().then(() => {
     const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
     ipcMain.handle('get-today', () => db.getDay(getToday()))
+    ipcMain.handle('needs-onboarding', () => needsOnboarding(db))
+    ipcMain.handle('finish-onboarding', (event, selection) => finishOnboarding(db, selection))
     ipcMain.handle('get-rules', () => db.getRules())
     ipcMain.handle('add-rule', (event, kind, value) => db.addRule(kind, value))
     ipcMain.handle('remove-rule', (event, kind, value) => db.removeRule(kind, value))
