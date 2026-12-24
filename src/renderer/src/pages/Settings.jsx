@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
@@ -30,6 +30,8 @@ function Settings() {
   const [goalHours, setGoalHours] = useState('0')
   const [goalMinutes, setGoalMinutes] = useState('0')
   const [goalSaved, setGoalSaved] = useState(false)
+  const [goalError, setGoalError] = useState('')
+  const goalTouched = useRef(false) // czy użytkownik zaczął już zmieniać pola celu
   const [usageFrom, setUsageFrom] = useState(() => `${getToday().slice(0, 8)}01`)
   const [usageTo, setUsageTo] = useState(getToday)
   const [usageStatus, setUsageStatus] = useState(null) // { ok, text }
@@ -60,7 +62,13 @@ function Settings() {
   }
 
   useEffect(() => {
-    window.api.getDailyGoal().then(showGoal)
+    window.api
+      .getDailyGoal()
+      .then((total) => {
+        // Spóźniona odpowiedź nie może nadpisać tego, co już wpisano.
+        if (!goalTouched.current) showGoal(total)
+      })
+      .catch(() => setGoalError('Nie udało się wczytać celu.'))
   }, [])
 
   useEffect(() => {
@@ -138,10 +146,14 @@ function Settings() {
   }
 
   function handleSaveGoal() {
-    window.api.setDailyGoal(goalHours, goalMinutes).then((saved) => {
-      showGoal(saved)
-      setGoalSaved(true)
-    })
+    setGoalError('')
+    window.api
+      .setDailyGoal(goalHours, goalMinutes)
+      .then((saved) => {
+        showGoal(saved)
+        setGoalSaved(true)
+      })
+      .catch(() => setGoalError('Nie udało się zapisać celu.'))
   }
 
   function handleSaveIdle() {
@@ -437,6 +449,7 @@ function Settings() {
               aria-label="Godziny"
               value={goalHours}
               onChange={(e) => {
+                goalTouched.current = true
                 setGoalHours(e.target.value)
                 setGoalSaved(false)
               }}
@@ -451,6 +464,7 @@ function Settings() {
               aria-label="Minuty"
               value={goalMinutes}
               onChange={(e) => {
+                goalTouched.current = true
                 setGoalMinutes(e.target.value)
                 setGoalSaved(false)
               }}
@@ -461,6 +475,7 @@ function Settings() {
             Zapisz
           </button>
           {goalSaved && <span className="card-caption">zapisano ✓</span>}
+          {goalError && <span className="rule-error">{goalError}</span>}
         </div>
         <p className="card-hint">
           Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
