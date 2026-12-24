@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCurrentWeekRange, getToday, getWeekDays } from '../../../core/date'
+import { getToday, getWeekDays, getWeekLabel, shiftWeek } from '../../../core/date'
 import { sumByDay } from '../../../core/sumByDay'
 import { sumByLabel } from '../../../core/sumByLabel'
 import { toHours } from '../../../core/hours'
@@ -12,16 +12,36 @@ function Week() {
   const [aliases, setAliases] = useState({})
   const [loadError, setLoadError] = useState(false)
   const [aliasError, setAliasError] = useState(false)
+  const [offset, setOffset] = useState(0) // 0 = bieżący tydzień, -1 = poprzedni
+
+  // Czyścimy stare dane od razu, żeby nie mignęły pod datami innego tygodnia.
+  function changeWeek(step) {
+    setData([])
+    setPrograms([])
+    setLoadError(false)
+    setOffset((current) => current + step)
+  }
 
   useEffect(() => {
-    const days = getWeekDays()
+    // Przy szybkim klikaniu strzałek starsza odpowiedź nie może nadpisać nowszej.
+    let stale = false
+    const days = getWeekDays(shiftWeek(offset))
     window.api
       .getRange(days[0], days[days.length - 1])
       .then((rows) => {
+        if (stale) return
         setData(sumByDay(rows, days))
         setPrograms(sumByLabel(rows))
       })
-      .catch(() => setLoadError(true))
+      .catch(() => {
+        if (!stale) setLoadError(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [offset])
+
+  useEffect(() => {
     window.api
       .getAliases()
       .then(setAliases)
@@ -44,12 +64,29 @@ function Week() {
 
   return (
     <div className="page">
-      <header className="page-header">
-        <h1>Tydzień</h1>
-        <p>{getCurrentWeekRange()}</p>
+      <header className="page-header week-header">
+        <div>
+          <h1>Tydzień</h1>
+          <p>{getWeekLabel(offset)}</p>
+        </div>
+        <div className="week-nav">
+          <button type="button" aria-label="Poprzedni tydzień" onClick={() => changeWeek(-1)}>
+            ‹
+          </button>
+          <button
+            type="button"
+            aria-label="Następny tydzień"
+            disabled={offset === 0}
+            onClick={() => changeWeek(1)}
+          >
+            ›
+          </button>
+        </div>
       </header>
 
-      {loadError && <p className="load-error">Nie udało się wczytać danych z tego tygodnia.</p>}
+      {loadError && (
+        <p className="load-error">Nie udało się wczytać danych z wybranego tygodnia.</p>
+      )}
       {aliasError && <p className="load-error">Nie udało się wczytać własnych nazw.</p>}
 
       <div className="stats">

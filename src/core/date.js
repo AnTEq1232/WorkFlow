@@ -54,6 +54,25 @@ export function getCurrentWeekRange(date = new Date()) {
   return `Bieżący tydzień: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
 }
 
+// Data przesunięta o podaną liczbę tygodni (ujemna = wstecz).
+export function shiftWeek(offset, date = new Date()) {
+  const shifted = new Date(date)
+  shifted.setDate(date.getDate() + offset * 7)
+  return shifted
+}
+
+// Nagłówek ekranu Tydzień. offset 0 to bieżący tydzień.
+export function getWeekLabel(offset, now = new Date()) {
+  const date = shiftWeek(offset, now)
+  const range = getCurrentWeekRange(date)
+  if (offset === 0) return range
+
+  const days = getWeekDays(date)
+  const year = days[6].slice(0, 4)
+  const label = range.replace('Bieżący tydzień: ', '')
+  return year === String(now.getFullYear()) ? label : `${label} ${year}`
+}
+
 export function getWeekDays(date = new Date()) {
   const dayOfWeek = (date.getDay() + 6) % 7
   const monday = new Date(date)

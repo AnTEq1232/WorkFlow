@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { getLastDays, getFormatDay, getCurrentWeekRange, getWeekDays } from '../src/core/date.js'
+import {
+  getLastDays,
+  getFormatDay,
+  getCurrentWeekRange,
+  getWeekDays,
+  shiftWeek,
+  getWeekLabel
+} from '../src/core/date.js'
 
 describe('getLastDays', () => {
   it('zwraca n kolejnych dni konczacych sie na podanej dacie', () => {
@@ -101,5 +108,33 @@ describe('getWeekDays', () => {
       '2027-01-02',
       '2027-01-03'
     ])
+  })
+})
+
+describe('shiftWeek', () => {
+  it('cofa o pelne tygodnie, takze przez zmiane roku', () => {
+    const days = getWeekDays(shiftWeek(-1, new Date(2027, 0, 6)))
+    expect(days[0]).toBe('2026-12-28')
+    expect(days[6]).toBe('2027-01-03')
+  })
+
+  it('przesuniecie 0 zostawia te sama date', () => {
+    expect(shiftWeek(0, new Date(2026, 11, 24)).getDate()).toBe(24)
+  })
+})
+
+describe('getWeekLabel', () => {
+  const now = new Date(2026, 11, 24)
+
+  it('biezacy tydzien ma dopisek', () => {
+    expect(getWeekLabel(0, now)).toBe('Bieżący tydzień: 21–27 grudnia')
+  })
+
+  it('wczesniejszy tydzien to same daty', () => {
+    expect(getWeekLabel(-1, now)).toBe('14–20 grudnia')
+  })
+
+  it('dopisuje rok, gdy tydzien jest z innego roku', () => {
+    expect(getWeekLabel(-2, new Date(2027, 0, 6))).toBe('21–27 grudnia 2026')
   })
 })
