@@ -35,7 +35,7 @@
 - [ ] Stage E: release
   - [x] CI on GitHub Actions (tests, lint, build)
   - [ ] GIF demo in README
-  - [ ] Version 1.1.0 + GitHub Release
+  - [x] Version 1.1.0 + GitHub Release
 
 ## Next features
 

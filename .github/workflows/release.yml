@@ -1,0 +1,29 @@
+name: Release
+
+# Wypchnięcie taga v* buduje instalator na Windows i publikuje release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:win -- --publish never
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/WorkFlow-$version-setup.exe" \
+            --verify-tag --title "WorkFlow $version" --notes-file ".github/release-notes.md"
