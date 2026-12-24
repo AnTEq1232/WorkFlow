@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
+import { aliasOf } from '../../../core/rulesExport'
 import './Settings.css'
 
 const SAVE_ERROR = 'Nie udało się zapisać pliku.'
@@ -162,7 +163,7 @@ function Settings() {
   function handleStartEdit(kind, value) {
     setRuleEditing(null)
     setEditing(`${kind}|${value}`)
-    setDraft(aliases[value] ?? '')
+    setDraft(aliasOf(aliases, value))
   }
 
   // setAlias zwraca całą mapę aliasów. Pusty tekst kasuje alias.
@@ -195,7 +196,7 @@ function Settings() {
   }
 
   function renderRule(kind, value) {
-    const alias = aliases[value]
+    const alias = aliasOf(aliases, value)
     const isEditing = editing === `${kind}|${value}`
     const isRuleEditing = ruleEditing === `${kind}|${value}`
 
@@ -258,7 +259,7 @@ function Settings() {
           />
         ) : (
           <span className="rule-label" title={value}>
-            <span className="rule-name">{alias ?? value}</span>
+            <span className="rule-name">{alias || value}</span>
             {alias && <span className="rule-original">{value}</span>}
           </span>
         )}
