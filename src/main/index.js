@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, nativeTheme } from 'electron'
 import { join, extname } from 'path'
 import { readFileSync, writeFileSync } from 'fs'
 import { optimizer, is } from '@electron-toolkit/utils'
@@ -22,6 +22,8 @@ const AUTOSTART_ARGS = ['--hidden']
 function createWindow() {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
+    // Tło okna zgodne z motywem, żeby przy starcie nie mignęło na biało.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f172a' : '#f4f5f7',
     width: 900,
     height: 670,
     show: false,
