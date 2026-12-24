@@ -2,11 +2,11 @@
 
 ## In progress
 
-- [ ] Daily goal: progress bars relative to a goal (needs a goal setting in DB + Settings)
-- [ ] Week screen: per-program split
+- [x] Daily goal: progress bars relative to a goal (needs a goal setting in DB + Settings)
+- [x] Week screen: per-program split
 - [x] Settings: helper dropdown with recently detected windows
 - [x] Settings: idle threshold setting (now hardcoded to 300 s)
-- [ ] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
+- [x] Settings: quick import of programs from a JSON file (fast bulk upload of rules)
 - [x] Single instance lock (`app.requestSingleInstanceLock()`): two copies would count time twice into the same DB
 
 ## Version 1.1 plan
@@ -15,23 +15,23 @@
   - [x] `settings` table in DB with `getSetting` / `setSetting` (tests)
   - [x] Rule alias (display name): `aliases` table, IPC, `getDisplayName`, shown on Today, edited with a pencil in Settings
   - [x] Exact sample time (real elapsed time instead of fixed 5 s)
-- [ ] Stage B: settings and rules
+- [x] Stage B: settings and rules
   - [x] Idle threshold setting
   - [x] Autostart toggle
   - [x] Site rules with `*` wildcard (`matchesSiteRule`, used in `classify`)
   - [x] Editing an existing rule in Settings (`updateRule` moves history and alias, name collisions blocked)
   - [x] Import rules from JSON and CSV
   - [x] Export rules to JSON and CSV
-  - [ ] Export CSV of usage (dates + rules with a date range)
-  - [ ] Full data backup and restore (usage, rules, aliases, settings)
-- [ ] Stage C: goals and stats
-  - [ ] Daily goal (one goal for every day) on "Dziś" + notification
-  - [ ] Week: per-program chart + list
-  - [ ] Hours in the tray tooltip
-  - [ ] Week: browse previous weeks
-  - [ ] "Pause tracking" in the tray menu
-- [ ] Stage D: look (can move to 1.2)
-  - [ ] Dark theme following Windows
+  - [x] Export CSV of usage (dates + rules with a date range)
+  - [x] Full data backup and restore (usage, rules, aliases, settings)
+- [x] Stage C: goals and stats
+  - [x] Daily goal (one goal for every day) on "Dziś" + notification
+  - [x] Week: per-program chart + list
+  - [x] Hours in the tray tooltip
+  - [x] Week: browse previous weeks
+  - [x] "Pause tracking" in the tray menu
+- [x] Stage D: look (can move to 1.2)
+  - [x] Dark theme following Windows
 - [ ] Stage E: release
   - [x] CI on GitHub Actions (tests, lint, build)
   - [ ] GIF demo in README
