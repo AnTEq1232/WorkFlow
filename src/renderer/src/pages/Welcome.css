@@ -1,0 +1,50 @@
+/* Ekran pierwszego uruchomienia: jedna kolumna na całe okno, bez menu. */
+.welcome {
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.welcome-box {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.welcome .card {
+  padding: 16px 20px;
+}
+
+.welcome .card h2 {
+  margin-bottom: 12px;
+}
+
+.welcome-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.welcome-goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.welcome-goal input {
+  width: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.welcome-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

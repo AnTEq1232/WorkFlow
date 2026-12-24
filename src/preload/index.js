@@ -5,6 +5,8 @@ import { ipcRenderer } from 'electron'
 // Custom APIs for renderer
 const api = {
   getToday: () => ipcRenderer.invoke('get-today'),
+  needsOnboarding: () => ipcRenderer.invoke('needs-onboarding'),
+  finishOnboarding: (selection) => ipcRenderer.invoke('finish-onboarding', selection),
   getRules: () => ipcRenderer.invoke('get-rules'),
   addRule: (kind, value) => ipcRenderer.invoke('add-rule', kind, value),
   getRange: (from, to) => ipcRenderer.invoke('get-range', from, to),
