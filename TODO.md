@@ -34,7 +34,7 @@
   - [ ] Dark theme following Windows
   - [ ] First-run screen
 - [ ] Stage E: release
-  - [ ] CI on GitHub Actions (tests, lint, build)
+  - [x] CI on GitHub Actions (tests, lint, build)
   - [ ] GIF demo in README
   - [ ] Version 1.1.0 + GitHub Release
 
