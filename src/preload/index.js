@@ -22,6 +22,7 @@ const api = {
   setAlias: (label, alias) => ipcRenderer.invoke('set-alias', label, alias),
   exportRules: (format) => ipcRenderer.invoke('export-rules', format),
   importRules: () => ipcRenderer.invoke('import-rules'),
+  exportUsage: (from, to) => ipcRenderer.invoke('export-usage', from, to),
   getDailyGoal: () => ipcRenderer.invoke('get-daily-goal'),
   setDailyGoal: (hoursText, minutesText) =>
     ipcRenderer.invoke('set-daily-goal', hoursText, minutesText)
