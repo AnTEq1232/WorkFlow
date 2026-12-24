@@ -13,6 +13,12 @@ const USAGE_ERRORS = {
   write: SAVE_ERROR
 }
 
+const BACKUP_ERRORS = {
+  write: SAVE_ERROR,
+  invalid: 'To nie jest poprawna pełna kopia WorkFlow. Nic nie zmieniono.',
+  restore: 'Nie udało się przywrócić kopii. Nic nie zmieniono.'
+}
+
 const RULE_ERRORS = {
   empty: 'Nazwa nie może być pusta',
   exists: 'Taka reguła już istnieje',
@@ -37,6 +43,7 @@ function Settings() {
   const [usageStatus, setUsageStatus] = useState(null) // { ok, text }
   const [backupMessage, setBackupMessage] = useState('')
   const [backupError, setBackupError] = useState('')
+  const [fullStatus, setFullStatus] = useState(null) // { ok, text }
   const [aliases, setAliases] = useState({})
   const [editing, setEditing] = useState(null) // klucz 'rodzaj|wartość', np. 'sites|GitHub'
   const [draft, setDraft] = useState('')
@@ -46,13 +53,15 @@ function Settings() {
   const load = () => window.api.getRules().then(setRules)
   const loadRecent = () => window.api.getRecentWindows().then(setRecent)
   const loadAliases = () => window.api.getAliases().then(setAliases)
+  const loadIdle = () =>
+    window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
 
   useEffect(() => {
     window.api.getAutostart().then(setAutostart)
   }, [])
 
   useEffect(() => {
-    window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
+    loadIdle()
   }, [])
 
   const showGoal = (total) => {
@@ -113,6 +122,30 @@ function Settings() {
     window.api.exportRules(format).then((result) => {
       if (result.ok) setBackupMessage('Zapisano ✓')
       else if (!result.canceled) setBackupError(SAVE_ERROR)
+    })
+  }
+
+  function handleExportBackup() {
+    setFullStatus(null)
+    window.api.exportBackup().then((result) => {
+      if (result.canceled) return
+      const text = result.ok ? 'Zapisano ✓' : BACKUP_ERRORS[result.reason]
+      setFullStatus({ ok: result.ok, text })
+    })
+  }
+
+  function handleRestoreBackup() {
+    setFullStatus(null)
+    window.api.restoreBackup().then((result) => {
+      if (result.canceled) return
+      const text = result.ok ? 'Przywrócono ✓' : BACKUP_ERRORS[result.reason]
+      setFullStatus({ ok: result.ok, text })
+      if (!result.ok) return
+      // Przywrócenie zmienia wszystko, więc wczytujemy ekran od nowa.
+      load()
+      loadAliases()
+      loadIdle()
+      window.api.getDailyGoal().then(showGoal)
     })
   }
 
@@ -530,6 +563,27 @@ function Settings() {
         <p className="card-hint">
           Eksport zawiera programy, strony i aliasy. Import dodaje tylko nowe reguły, istniejących
           nie zmienia. Obsługuje pliki .json i .csv.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>Pełna kopia danych</h2>
+        <div className="backup-row">
+          <button type="button" className="btn-secondary" onClick={handleExportBackup}>
+            Zapisz kopię…
+          </button>
+          <button type="button" className="btn-secondary" onClick={handleRestoreBackup}>
+            Przywróć z pliku…
+          </button>
+        </div>
+        {fullStatus && (
+          <p className={`backup-status ${fullStatus.ok ? 'card-caption' : 'rule-error'}`}>
+            {fullStatus.text}
+          </p>
+        )}
+        <p className="card-hint">
+          Czas, reguły, nazwy i ustawienia w jednym pliku. Przywrócenie zastępuje wszystkie obecne
+          dane. Autostart ustawiasz osobno.
         </p>
       </div>
 
