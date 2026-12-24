@@ -208,3 +208,35 @@ describe('db', () => {
     expect(() => db.updateRule('xyz', 'a', 'b')).toThrow('Invalid kind')
   })
 })
+
+describe('dump i restore', () => {
+  const backup = {
+    usage: [{ day: '2026-12-01', label: 'Code.exe', seconds: 60 }],
+    rules: { apps: ['Code.exe'], sites: [] },
+    aliases: { 'Code.exe': 'VS Code' },
+    settings: { idleLimit: '120' }
+  }
+
+  it('restore zastepuje wszystkie dane, ale zostawia ustawienia tego komputera', () => {
+    const db = createDb(':memory:')
+    db.addSeconds('2026-11-01', 'stare', 5)
+    db.addRule('sites', 'stare')
+    db.setSetting('dailyGoalMinutes', 60)
+    db.setSetting('autostartInitialized', 'true')
+
+    db.restore(backup)
+
+    expect(db.dump()).toEqual(backup)
+    expect(db.getSetting('autostartInitialized')).toBe('true')
+  })
+
+  it('przy bledzie nic sie nie zmienia', () => {
+    const db = createDb(':memory:')
+    db.addSeconds('2026-11-01', 'stare', 5)
+    const bad = { ...backup, usage: [backup.usage[0], backup.usage[0]] }
+
+    expect(() => db.restore(bad)).toThrow()
+
+    expect(db.getDay('2026-11-01')).toEqual([{ label: 'stare', seconds: 5 }])
+  })
+})
