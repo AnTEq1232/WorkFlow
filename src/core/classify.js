@@ -1,3 +1,4 @@
+import { matchesAppRule } from './appMatch.js'
 import { matchesSiteRule } from './siteRule.js'
 
 export function classify(sample, rules, idleSeconds, idleLimitSeconds) {
@@ -6,7 +7,7 @@ export function classify(sample, rules, idleSeconds, idleLimitSeconds) {
   }
 
   for (const app of rules.apps) {
-    if (app.toLowerCase() === sample.processName.toLowerCase()) {
+    if (matchesAppRule(sample, app)) {
       return app
     }
   }

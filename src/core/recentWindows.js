@@ -1,3 +1,6 @@
+import { matchesAppRule } from './appMatch.js'
+import { matchesSiteRule } from './siteRule.js'
+
 export function addRecent(list, item, limit = 20) {
   const others = list.filter((o) => o.processName !== item.processName || o.title !== item.title)
 
@@ -5,11 +8,8 @@ export function addRecent(list, item, limit = 20) {
 }
 
 export function isCovered(item, rules) {
-  const process = item.processName.toLowerCase()
-  const title = item.title.toLowerCase()
-
-  const appMatch = rules.apps.some((app) => app.toLowerCase() === process)
-  const siteMatch = rules.sites.some((site) => title.includes(site.toLowerCase()))
+  const appMatch = rules.apps.some((app) => matchesAppRule(item, app))
+  const siteMatch = rules.sites.some((site) => matchesSiteRule(item.title, site))
 
   return appMatch || siteMatch
 }
