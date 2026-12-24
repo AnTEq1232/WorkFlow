@@ -39,7 +39,7 @@
 
 ## Next features
 
-- [ ] First-run screen (version 1.2)
+- [x] First-run screen (version 1.2)
 - [x] Week: average per day counts only days that have passed (version 1.2)
 - [x] App rules match by executable file name, e.g. `Code.exe` (version 1.2)
 - [ ] Browser extension (Brave) that sends the active tab URL to the app
