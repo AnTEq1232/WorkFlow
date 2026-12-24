@@ -55,12 +55,12 @@ function Week() {
       <div className="stats">
         <div className="stat-card">
           <span className="stat-label">Razem w tygodniu</span>
-          <strong className="stat-value">{toHours(total)}</strong>
+          <strong className="stat-value">{loadError ? '—' : toHours(total)}</strong>
           <span className="stat-note">suma z 7 dni</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Średnio na dzień</span>
-          <strong className="stat-value">{toHours(total / 7)}</strong>
+          <strong className="stat-value">{loadError ? '—' : toHours(total / 7)}</strong>
           <span className="stat-note">liczone z wszystkich 7 dni</span>
         </div>
         <div className="stat-card">
