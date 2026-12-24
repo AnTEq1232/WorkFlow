@@ -10,14 +10,22 @@ function Week() {
   const [data, setData] = useState([])
   const [programs, setPrograms] = useState([])
   const [aliases, setAliases] = useState({})
+  const [loadError, setLoadError] = useState(false)
+  const [aliasError, setAliasError] = useState(false)
 
   useEffect(() => {
     const days = getWeekDays()
-    window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
-      setData(sumByDay(rows, days))
-      setPrograms(sumByLabel(rows))
-    })
-    window.api.getAliases().then(setAliases)
+    window.api
+      .getRange(days[0], days[days.length - 1])
+      .then((rows) => {
+        setData(sumByDay(rows, days))
+        setPrograms(sumByLabel(rows))
+      })
+      .catch(() => setLoadError(true))
+    window.api
+      .getAliases()
+      .then(setAliases)
+      .catch(() => setAliasError(true))
   }, [])
 
   const total = data.reduce((sum, item) => sum + item.seconds, 0)
@@ -40,6 +48,9 @@ function Week() {
         <h1>Tydzień</h1>
         <p>{getCurrentWeekRange()}</p>
       </header>
+
+      {loadError && <p className="load-error">Nie udało się wczytać danych z tego tygodnia.</p>}
+      {aliasError && <p className="load-error">Nie udało się wczytać własnych nazw.</p>}
 
       <div className="stats">
         <div className="stat-card">
@@ -80,7 +91,9 @@ function Week() {
       <div className="card">
         <h2>Czas według programów</h2>
         {programs.length === 0 ? (
-          <p className="empty-note">Brak danych w tym tygodniu.</p>
+          <p className="empty-note">
+            {loadError ? 'Brak możliwości odczytu.' : 'Brak danych w tym tygodniu.'}
+          </p>
         ) : (
           <ProgramList items={programs} aliases={aliases} />
         )}
