@@ -32,9 +32,9 @@
   - [x] "Pause tracking" in the tray menu
 - [x] Stage D: look (can move to 1.2)
   - [x] Dark theme following Windows
-- [ ] Stage E: release
+- [x] Stage E: release
   - [x] CI on GitHub Actions (tests, lint, build)
-  - [ ] GIF demo in README
+  - [x] GIF demo in README
   - [x] Version 1.1.0 + GitHub Release
 
 ## Next features

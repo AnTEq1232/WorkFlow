@@ -2,6 +2,8 @@
 
 A Windows desktop app that automatically tracks how many hours a day you actually spend programming.
 
+![WorkFlow demo with sample data](docs/demo.gif)
+
 <img width="642" height="441" alt="Today screen" src="https://github.com/user-attachments/assets/f153fb24-6d72-46e8-8066-1ff1e4a0db6d" />
 
 ## Why I built it
