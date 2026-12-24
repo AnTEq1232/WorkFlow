@@ -33,7 +33,7 @@ The installer is not code-signed, so Windows SmartScreen or your antivirus may s
 
 ## How to add programs and websites
 
-- **Program:** the process name of the window, for example `Code.exe`.
+- **Program:** the program name shown in the recent windows list (for example `Visual Studio Code`) or its executable file name (`Code.exe`).
 - **Website:** a fragment of the browser window title, for example `GitHub`. The app matches the window title, not the URL.
 - In Settings, the "Recently detected windows" list shows what the app has seen. Click **Program** or **Strona** to copy it into the form, shorten the text and add the rule.
 

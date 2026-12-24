@@ -1,5 +1,6 @@
 import activeWindow from 'active-win'
 import { powerMonitor } from 'electron'
+import { getExeName } from '../core/appMatch.js'
 import { classify } from '../core/classify.js'
 import { getToday } from '../core/date.js'
 import { addRecent } from '../core/recentWindows.js'
@@ -41,15 +42,15 @@ export function startSampler(db, pause, onTick) {
     if (!okno || skip) {
       return
     }
-    recent = addRecent(recent, { processName: okno.owner.name, title: okno.title })
+    const sample = {
+      processName: okno.owner.name,
+      exeName: getExeName(okno.owner.path),
+      title: okno.title
+    }
+    recent = addRecent(recent, sample)
     const idleSeconds = powerMonitor.getSystemIdleTime()
 
-    const label = classify(
-      { processName: okno.owner.name, title: okno.title },
-      rules,
-      idleSeconds,
-      idleLimitSeconds
-    )
+    const label = classify(sample, rules, idleSeconds, idleLimitSeconds)
     if (label) {
       db.addSeconds(today, label, elapsed)
       lastActivity = { label, at: Date.now() }

@@ -605,8 +605,8 @@ function Settings() {
           </button>
         </div>
         <p className="card-hint">
-          Program: nazwa z okna (np. notepad.exe). Strona: fragment tytułu okna (np. GitHub).
-          Gwiazdka * oznacza dowolny tekst, np. github*workflow.
+          Program: nazwa z listy wyżej albo plik .exe (np. Code.exe). Strona: fragment tytułu okna
+          (np. GitHub). Gwiazdka * oznacza dowolny tekst, np. github*workflow.
         </p>
       </div>
 
