@@ -6,6 +6,7 @@ import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
 import { createTray } from './tray.js'
+import { createGoalNotifier } from './goalNotifier.js'
 import { getToday } from '../core/date.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
 import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
@@ -160,15 +161,12 @@ if (!gotLock) {
       return { ok: true, added: toAdd.length, skipped, invalid: parsed.invalid }
     })
 
-    startSampler(db)
-
     // Start with Windows (installed app only, not in dev)
     if (!is.dev && db.getSetting('autostartInitialized', 'false') !== 'true') {
       app.setLoginItemSettings({ openAtLogin: true, args: AUTOSTART_ARGS })
       db.setSetting('autostartInitialized', 'true')
     }
 
-    // Set app user model id for windows
     // Default open or close DevTools by F12 in development
     // and ignore CommandOrControl + R in production.
     // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
@@ -182,6 +180,10 @@ if (!gotLock) {
 
     mainWindow = createWindow()
     createTray(icon, mainWindow)
+
+    // Bez tego Windows nie pokaże powiadomień od aplikacji.
+    app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')
+    startSampler(db, createGoalNotifier(db, icon))
 
     mainWindow.on('close', (event) => {
       if (!isQuitting) {

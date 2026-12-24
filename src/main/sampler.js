@@ -24,7 +24,7 @@ export function clearRecentWindows() {
   recent = []
 }
 
-export function startSampler(db) {
+export function startSampler(db, onTick) {
   let lastTick = null
   setInterval(async () => {
     const now = Date.now()
@@ -34,6 +34,8 @@ export function startSampler(db) {
     const today = getToday()
     const rules = db.getRules()
     const idleLimitSeconds = parseIdleLimit(db.getSetting('idleLimit'))
+    // Przed sprawdzeniem okna, żeby działało też przy zablokowanym ekranie.
+    onTick?.(today)
     if (!okno) {
       return
     }
