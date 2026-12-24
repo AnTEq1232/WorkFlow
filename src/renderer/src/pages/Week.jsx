@@ -3,6 +3,7 @@ import { getToday, getWeekDays, getWeekLabel, shiftWeek } from '../../../core/da
 import { sumByDay } from '../../../core/sumByDay'
 import { sumByLabel } from '../../../core/sumByLabel'
 import { toHours } from '../../../core/hours'
+import { countElapsedDays } from '../../../core/weekAverage'
 import ProgramList from '../components/ProgramList'
 import './Week.css'
 
@@ -56,6 +57,7 @@ function Week() {
   const bestLabel = hasBest ? dayName.charAt(0).toUpperCase() + dayName.slice(1) : '—'
 
   const today = getToday()
+  const averageDays = countElapsedDays(getWeekDays(shiftWeek(offset)), today)
   const barClass = (item) => {
     if (item.day === today) return 'chart-bar today'
     if (item.seconds === 0) return 'chart-bar empty'
@@ -97,8 +99,10 @@ function Week() {
         </div>
         <div className="stat-card">
           <span className="stat-label">Średnio na dzień</span>
-          <strong className="stat-value">{loadError ? '—' : toHours(total / 7)}</strong>
-          <span className="stat-note">liczone z wszystkich 7 dni</span>
+          <strong className="stat-value">{loadError ? '—' : toHours(total / averageDays)}</strong>
+          <span className="stat-note">
+            {averageDays === 1 ? 'liczone z 1 dnia' : `liczone z ${averageDays} dni`}
+          </span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Najlepszy dzień</span>
