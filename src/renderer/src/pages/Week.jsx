@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
 import { getCurrentWeekRange, getToday, getWeekDays } from '../../../core/date'
 import { sumByDay } from '../../../core/sumByDay'
+import { sumByLabel } from '../../../core/sumByLabel'
 import { toHours } from '../../../core/hours'
+import ProgramList from '../components/ProgramList'
 import './Week.css'
 
 function Week() {
   const [data, setData] = useState([])
+  const [programs, setPrograms] = useState([])
+  const [aliases, setAliases] = useState({})
 
   useEffect(() => {
     const days = getWeekDays()
     window.api.getRange(days[0], days[days.length - 1]).then((rows) => {
       setData(sumByDay(rows, days))
+      setPrograms(sumByLabel(rows))
     })
+    window.api.getAliases().then(setAliases)
   }, [])
 
   const total = data.reduce((sum, item) => sum + item.seconds, 0)
@@ -70,6 +76,14 @@ function Week() {
             </div>
           ))}
         </div>
+      </div>
+      <div className="card">
+        <h2>Czas według programów</h2>
+        {programs.length === 0 ? (
+          <p className="empty-note">Brak danych w tym tygodniu.</p>
+        ) : (
+          <ProgramList items={programs} aliases={aliases} />
+        )}
       </div>
     </div>
   )

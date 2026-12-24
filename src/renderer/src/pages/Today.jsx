@@ -4,6 +4,7 @@ import { getFormatDay } from '../../../core/date'
 import { formatAgo } from '../../../core/timeAgo'
 import { getDisplayName } from '../../../core/aliases'
 import { goalProgress } from '../../../core/dailyGoal'
+import ProgramList from '../components/ProgramList'
 import './Today.css'
 
 function Today() {
@@ -71,21 +72,7 @@ function Today() {
 
       <div className="card">
         <h2>Czas według programów</h2>
-        <ul className="program-list">
-          {items.map((item) => {
-            const percent = total > 0 ? (item.seconds / total) * 100 : 0
-            return (
-              <li key={item.label} className="program-row">
-                <span className="program-name">{getDisplayName(item.label, aliases)}</span>
-                <div className="bar-track">
-                  <div className="bar-fill" style={{ width: `${percent}%` }} />
-                </div>
-                <span className="program-percent">{Math.round(percent)}%</span>
-                <span className="program-time">{toHours(item.seconds)}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <ProgramList items={items} aliases={aliases} />
       </div>
     </div>
   )
