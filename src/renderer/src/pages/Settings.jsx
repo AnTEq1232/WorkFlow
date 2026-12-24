@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
@@ -31,7 +31,7 @@ function Settings() {
   const [goalMinutes, setGoalMinutes] = useState('0')
   const [goalSaved, setGoalSaved] = useState(false)
   const [goalError, setGoalError] = useState('')
-  const goalTouched = useRef(false) // czy użytkownik zaczął już zmieniać pola celu
+  const [goalLoading, setGoalLoading] = useState(true)
   const [usageFrom, setUsageFrom] = useState(() => `${getToday().slice(0, 8)}01`)
   const [usageTo, setUsageTo] = useState(getToday)
   const [usageStatus, setUsageStatus] = useState(null) // { ok, text }
@@ -64,11 +64,9 @@ function Settings() {
   useEffect(() => {
     window.api
       .getDailyGoal()
-      .then((total) => {
-        // Spóźniona odpowiedź nie może nadpisać tego, co już wpisano.
-        if (!goalTouched.current) showGoal(total)
-      })
+      .then(showGoal)
       .catch(() => setGoalError('Nie udało się wczytać celu.'))
+      .finally(() => setGoalLoading(false))
   }, [])
 
   useEffect(() => {
@@ -447,9 +445,9 @@ function Settings() {
               min="0"
               max="24"
               aria-label="Godziny"
+              disabled={goalLoading}
               value={goalHours}
               onChange={(e) => {
-                goalTouched.current = true
                 setGoalHours(e.target.value)
                 setGoalSaved(false)
               }}
@@ -462,16 +460,21 @@ function Settings() {
               min="0"
               max="59"
               aria-label="Minuty"
+              disabled={goalLoading}
               value={goalMinutes}
               onChange={(e) => {
-                goalTouched.current = true
                 setGoalMinutes(e.target.value)
                 setGoalSaved(false)
               }}
             />
             <span className="idle-unit">min</span>
           </div>
-          <button type="button" className="btn-primary" onClick={handleSaveGoal}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={handleSaveGoal}
+            disabled={goalLoading}
+          >
             Zapisz
           </button>
           {goalSaved && <span className="card-caption">zapisano ✓</span>}
