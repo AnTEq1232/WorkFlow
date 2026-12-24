@@ -83,6 +83,11 @@ function splitCsv(text, separator) {
   return rows
 }
 
+// Zdejmuje apostrof dodany przy eksporcie przed znakiem, który zaczyna formułę.
+function unescapeCell(cell) {
+  return (cell ?? '').trim().replace(/^'(?=[=+\-@])/, '')
+}
+
 // Import reguł z pliku CSV (takiego jak z rulesToCsv). Zwraca { items, invalid } jak parseRulesJson.
 // Separator (; albo ,) rozpoznaje z nagłówka, a kolumny po nazwach, więc kolejność jest dowolna.
 export function parseRulesCsv(text) {
@@ -102,12 +107,12 @@ export function parseRulesCsv(text) {
   let invalid = 0
   for (const row of rows.slice(1)) {
     const kind = (row[kindAt] ?? '').trim().toLowerCase()
-    const value = (row[valueAt] ?? '').trim()
+    const value = unescapeCell(row[valueAt])
     if (!['apps', 'sites'].includes(kind) || value === '') {
       invalid++
       continue
     }
-    items.push({ kind, value, alias: aliasAt === -1 ? '' : (row[aliasAt] ?? '').trim() })
+    items.push({ kind, value, alias: aliasAt === -1 ? '' : unescapeCell(row[aliasAt]) })
   }
   return { items, invalid }
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { isValidRange, usageToCsv } from '../src/core/usageExport.js'
+import { rulesToCsv } from '../src/core/rulesExport.js'
+import { parseRulesCsv } from '../src/core/rulesImport.js'
 
 describe('usageToCsv', () => {
   it('zapisuje dzien, program, alias, sekundy i godziny z przecinkiem', () => {
@@ -17,6 +19,20 @@ describe('usageToCsv', () => {
   it('bierze w cudzyslow pole ze srednikiem', () => {
     const csv = usageToCsv([{ day: '2026-12-01', label: 'a;b', seconds: 36 }], {})
     expect(csv).toContain('2026-12-01;"a;b";;36;0,01')
+  })
+})
+
+describe('formuly w CSV', () => {
+  it('nazwa zaczynajaca sie od = + - @ dostaje apostrof', () => {
+    for (const label of ['=1+1', '+a', '-a', '@a']) {
+      const csv = usageToCsv([{ day: '2026-12-01', label, seconds: 36 }], {})
+      expect(csv).toContain(`2026-12-01;'${label};;36;0,01`)
+    }
+  })
+
+  it('import regul zdejmuje ten apostrof', () => {
+    const csv = rulesToCsv({ apps: ['-tool'], sites: [] }, { '-tool': '=Praca' })
+    expect(parseRulesCsv(csv).items).toEqual([{ kind: 'apps', value: '-tool', alias: '=Praca' }])
   })
 })
 

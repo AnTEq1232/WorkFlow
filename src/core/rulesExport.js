@@ -23,7 +23,9 @@ export function rulesToJson(rules, aliases) {
 }
 
 // Pole z średnikiem, cudzysłowem albo końcem linii idzie w cudzysłowie, a cudzysłów się podwaja.
-export function csvField(text) {
+// Apostrof na początku sprawia, że Excel nie uruchomi takiego tekstu jako formuły.
+export function csvField(raw) {
+  const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   if (/[;"\r\n]/.test(text)) {
     return '"' + text.replaceAll('"', '""') + '"'
   }
