@@ -4,10 +4,12 @@ import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
 import './Settings.css'
 
+const SAVE_ERROR = 'Nie udało się zapisać pliku.'
+
 const USAGE_ERRORS = {
   range: 'Wybierz poprawne daty: „od” nie może być później niż „do”.',
   empty: 'Brak danych z tych dni.',
-  write: 'Nie udało się zapisać pliku.'
+  write: SAVE_ERROR
 }
 
 const RULE_ERRORS = {
@@ -103,7 +105,7 @@ function Settings() {
     setBackupError('')
     window.api.exportRules(format).then((result) => {
       if (result.ok) setBackupMessage('Zapisano ✓')
-      else if (!result.canceled) setBackupError('Nie udało się zapisać pliku.')
+      else if (!result.canceled) setBackupError(SAVE_ERROR)
     })
   }
 
