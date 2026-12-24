@@ -8,6 +8,7 @@ import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } f
 import { createTray } from './tray.js'
 import { getToday } from '../core/date.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
+import { parseGoal, parseStoredGoal } from '../core/dailyGoal.js'
 import { rulesToJson, rulesToCsv } from '../core/rulesExport.js'
 import { parseRulesJson, parseRulesCsv, planImport } from '../core/rulesImport.js'
 
@@ -91,6 +92,14 @@ if (!gotLock) {
       const limit = parseIdleLimit(seconds)
       db.setSetting('idleLimit', limit)
       return limit
+    })
+    ipcMain.handle('get-daily-goal', () => {
+      return parseStoredGoal(db.getSetting('dailyGoalMinutes', '0'))
+    })
+    ipcMain.handle('set-daily-goal', (event, hoursText, minutesText) => {
+      const goal = parseGoal(hoursText, minutesText)
+      db.setSetting('dailyGoalMinutes', goal)
+      return goal
     })
     ipcMain.handle('get-autostart', () => ({
       enabled: app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin,

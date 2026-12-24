@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { parseGoal, splitGoal, goalProgress, shouldNotifyGoal } from '../src/core/dailyGoal.js'
+import {
+  parseGoal,
+  parseStoredGoal,
+  splitGoal,
+  goalProgress,
+  shouldNotifyGoal
+} from '../src/core/dailyGoal.js'
 
 describe('parseGoal', () => {
   it('liczy minuty z godzin i minut, puste pola to 0', () => {
@@ -58,5 +64,23 @@ describe('shouldNotifyGoal', () => {
 
   it('powiadamia znowu nastepnego dnia', () => {
     expect(shouldNotifyGoal(3600, 60, '2026-12-23', '2026-12-24')).toBe(true)
+  })
+})
+
+describe('parseStoredGoal', () => {
+  it('odczytuje zapisane minuty, także powyżej 59', () => {
+    expect(parseStoredGoal('390')).toBe(390)
+    expect(parseStoredGoal('0')).toBe(0)
+  })
+
+  it('śmieci, brak wartości i ujemne dają 0', () => {
+    expect(parseStoredGoal('abc')).toBe(0)
+    expect(parseStoredGoal(undefined)).toBe(0)
+    expect(parseStoredGoal('-5')).toBe(0)
+  })
+
+  it('obcina do 1440 i ucina ułamki', () => {
+    expect(parseStoredGoal('5000')).toBe(1440)
+    expect(parseStoredGoal('90.7')).toBe(90)
   })
 })

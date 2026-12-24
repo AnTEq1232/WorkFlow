@@ -17,6 +17,11 @@ export function parseGoal(hoursText, minutesText) {
 }
 
 // Łączna liczba minut na { hours, minutes } do wypełnienia pól.
+// Odczyt celu zapisanego w bazie (tekst z liczbą minut). Złe dane dają 0.
+export function parseStoredGoal(text) {
+  return clampInt(text, MAX_GOAL_MINUTES)
+}
+
 export function splitGoal(totalMinutes) {
   return { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 }
 }
