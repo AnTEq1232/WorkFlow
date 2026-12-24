@@ -19,11 +19,13 @@ let mainWindow = null
 const startHidden = process.argv.includes('--hidden')
 const AUTOSTART_ARGS = ['--hidden']
 
+const windowBackground = () => (nativeTheme.shouldUseDarkColors ? '#0f172a' : '#f4f5f7')
+
 function createWindow() {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
     // Tło okna zgodne z motywem, żeby przy starcie nie mignęło na biało.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f172a' : '#f4f5f7',
+    backgroundColor: windowBackground(),
     width: 900,
     height: 670,
     show: false,
@@ -34,6 +36,11 @@ function createWindow() {
       sandbox: false
     }
   })
+
+  // Po zmianie motywu w Windows zmieniamy też tło okna.
+  const updateBackground = () => mainWindow.setBackgroundColor(windowBackground())
+  nativeTheme.on('updated', updateBackground)
+  mainWindow.on('closed', () => nativeTheme.off('updated', updateBackground))
 
   mainWindow.on('ready-to-show', () => {
     if (!startHidden) {
