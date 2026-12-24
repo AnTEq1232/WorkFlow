@@ -3,7 +3,7 @@
 
 // Object.hasOwn, a nie aliases[value], bo reguła o nazwie np. "constructor"
 // trafiłaby na wbudowaną funkcję obiektu, a nie na alias.
-function aliasOf(aliases, value) {
+export function aliasOf(aliases, value) {
   return Object.hasOwn(aliases, value) ? aliases[value] : ''
 }
 
@@ -23,7 +23,7 @@ export function rulesToJson(rules, aliases) {
 }
 
 // Pole z średnikiem, cudzysłowem albo końcem linii idzie w cudzysłowie, a cudzysłów się podwaja.
-function csvField(text) {
+export function csvField(text) {
   if (/[;"\r\n]/.test(text)) {
     return '"' + text.replaceAll('"', '""') + '"'
   }
