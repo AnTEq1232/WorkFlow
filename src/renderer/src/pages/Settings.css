@@ -50,7 +50,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-  background: #f9fafb;
+  background: var(--surface-subtle);
   border-radius: 8px;
 }
 
@@ -87,8 +87,8 @@
 }
 
 .btn-secondary {
-  background: #eef2ff;
-  color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
   cursor: pointer;
 }
 
@@ -112,7 +112,7 @@
 .rule-form input {
   flex: 1;
   padding: 0 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--input-border);
   border-radius: 8px;
   font-size: 14px;
   font-family: inherit;
@@ -145,7 +145,7 @@
 .rule-form select {
   width: 140px;
   padding: 0 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--input-border);
   border-radius: 8px;
   background: var(--surface);
   font-size: 14px;
@@ -207,7 +207,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: #f9fafb;
+  background: var(--surface-subtle);
   border-radius: 8px;
 }
 
@@ -286,7 +286,7 @@
 
 .btn-ghost {
   padding: 5px 10px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--muted);
