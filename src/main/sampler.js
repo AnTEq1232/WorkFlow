@@ -1,6 +1,7 @@
 import activeWindow from 'active-win'
 import { powerMonitor } from 'electron'
 import { getExeName } from '../core/appMatch.js'
+import { urlForSample } from '../core/browserTab.js'
 import { classify } from '../core/classify.js'
 import { getToday } from '../core/date.js'
 import { addRecent } from '../core/recentWindows.js'
@@ -25,7 +26,7 @@ export function clearRecentWindows() {
   recent = []
 }
 
-export function startSampler(db, pause, onTick) {
+export function startSampler(db, pause, onTick, getTab) {
   let lastTick = null
   setInterval(async () => {
     const now = Date.now()
@@ -50,7 +51,9 @@ export function startSampler(db, pause, onTick) {
     recent = addRecent(recent, sample)
     const idleSeconds = powerMonitor.getSystemIdleTime()
 
-    const label = classify(sample, rules, idleSeconds, idleLimitSeconds)
+    // Adres dokładamy tylko do klasyfikacji, nie trafia do listy okien ani do bazy.
+    const url = urlForSample(sample, getTab?.())
+    const label = classify({ ...sample, url }, rules, idleSeconds, idleLimitSeconds)
     if (label) {
       db.addSeconds(today, label, elapsed)
       lastActivity = { label, at: Date.now() }
