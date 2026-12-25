@@ -12,8 +12,10 @@ export function classify(sample, rules, idleSeconds, idleLimitSeconds) {
     }
   }
 
-  for (const site of rules.sites) {
-    if (matchesSiteRule(sample.title, site)) {
+  // Najpierw adres z rozszerzenia (jeśli jest), potem tytuł okna.
+  for (const text of [sample.url, sample.title]) {
+    const site = text && rules.sites.find((rule) => matchesSiteRule(text, rule))
+    if (site) {
       return site
     }
   }
