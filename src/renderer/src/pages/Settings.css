@@ -189,16 +189,11 @@
   font-size: 14px;
 }
 
-/* Programs and sites side by side */
+/* Programy i strony jedna pod drugą: obok siebie przyciski ucinały nazwy */
 .rule-lists {
   display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: flex-start;
-}
-
-.rule-lists .card {
-  flex: 1;
-  min-width: 0;
 }
 
 .rule-row {
