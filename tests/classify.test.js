@@ -33,4 +33,22 @@ describe('classify', () => {
     const sample = { processName: 'Brave Browser', title: 'GitHub: AnTEq1232/WorkFlow' }
     expect(classify(sample, rules, 0, 300)).toBe('github*workflow')
   })
+
+  it('Strona po adresie, gdy tytul nie zawiera nazwy', () => {
+    const rules = { apps: [], sites: ['github.com'] }
+    const sample = { processName: 'Brave Browser', title: 'a/b', url: 'github.com/a/b' }
+    expect(classify(sample, rules, 0, 300)).toBe('github.com')
+  })
+
+  it('Adres ma pierwszenstwo przed tytulem', () => {
+    const rules = { apps: [], sites: ['YouTube', 'github.com'] }
+    const sample = { processName: 'Brave Browser', title: 'youtube-dl', url: 'github.com/x' }
+    expect(classify(sample, rules, 0, 300)).toBe('github.com')
+  })
+
+  it('Tytul jest zapasem, gdy adres nie pasuje', () => {
+    const rules = { apps: [], sites: ['Dokumentacja'] }
+    const sample = { processName: 'Brave Browser', title: 'Dokumentacja', url: 'example.com' }
+    expect(classify(sample, rules, 0, 300)).toBe('Dokumentacja')
+  })
 })

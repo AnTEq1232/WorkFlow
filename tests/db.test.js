@@ -230,6 +230,15 @@ describe('dump i restore', () => {
     expect(db.getSetting('autostartInitialized')).toBe('true')
   })
 
+  it('klucz rozszerzenia nie trafia do kopii i zostaje po przywroceniu', () => {
+    const db = createDb(':memory:')
+    db.setSetting('extensionKey', 'sekret')
+
+    expect(db.dump().settings).not.toHaveProperty('extensionKey')
+    db.restore(backup)
+    expect(db.getSetting('extensionKey')).toBe('sekret')
+  })
+
   it('przy bledzie nic sie nie zmienia', () => {
     const db = createDb(':memory:')
     db.addSeconds('2026-11-01', 'stare', 5)

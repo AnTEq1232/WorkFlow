@@ -4,7 +4,7 @@ import Database from 'better-sqlite3'
 // filename to ścieżka do pliku bazy albo ':memory:' (baza tylko w pamięci, do testów).
 const KINDS = ['apps', 'sites']
 // Ustawienia związane z tym komputerem: nie trafiają do kopii i przywracanie ich nie rusza.
-const LOCAL_SETTINGS = ['autostartInitialized']
+const LOCAL_SETTINGS = ['autostartInitialized', 'extensionKey']
 export function createDb(filename) {
   const db = new Database(filename)
 

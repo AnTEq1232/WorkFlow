@@ -1,12 +1,14 @@
 import { app, shell, BrowserWindow, ipcMain, dialog, nativeTheme } from 'electron'
 import { join, extname } from 'path'
 import { readFileSync, writeFileSync } from 'fs'
+import { randomBytes } from 'crypto'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
 import { createTray, updateTrayTooltip } from './tray.js'
 import { createGoalNotifier } from './goalNotifier.js'
+import { createTabServer } from './tabServer.js'
 import { getToday } from '../core/date.js'
 import { createPause } from '../core/pause.js'
 import { needsOnboarding, finishOnboarding } from '../core/onboarding.js'
@@ -265,10 +267,24 @@ if (!gotLock) {
     // Bez tego Windows nie pokaże powiadomień od aplikacji.
     app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')
     const notifyGoal = createGoalNotifier(db, icon)
-    startSampler(db, pause, (today) => {
-      notifyGoal(today)
-      refreshTooltip(today)
+    // Klucz dla rozszerzenia przeglądarki, losowany raz na tym komputerze.
+    if (!db.getSetting('extensionKey')) {
+      db.setSetting('extensionKey', randomBytes(24).toString('hex'))
+    }
+    // Dev ma inny port, żeby nie kolidował z zainstalowaną aplikacją.
+    const tabServer = createTabServer({
+      key: db.getSetting('extensionKey'),
+      ...(is.dev && { port: 47822 })
     })
+    startSampler(
+      db,
+      pause,
+      (today) => {
+        notifyGoal(today)
+        refreshTooltip(today)
+      },
+      tabServer.getTab
+    )
 
     mainWindow.on('close', (event) => {
       if (!isQuitting) {
