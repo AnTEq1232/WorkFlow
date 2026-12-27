@@ -26,6 +26,12 @@ const RULE_ERRORS = {
   missing: 'Tej reguły już nie ma'
 }
 
+const THEME_OPTIONS = [
+  { value: 'system', label: 'Jak w Windows' },
+  { value: 'light', label: 'Jasny' },
+  { value: 'dark', label: 'Ciemny' }
+]
+
 function Settings() {
   const [rules, setRules] = useState({ apps: [], sites: [] })
   const [text, setText] = useState('')
@@ -56,6 +62,13 @@ function Settings() {
   const loadAliases = () => window.api.getAliases().then(setAliases)
   const loadIdle = () =>
     window.api.getIdleLimit().then((seconds) => setIdleMinutes(String(seconds / 60)))
+
+  const [theme, setTheme] = useState('system')
+  const loadTheme = () => window.api.getTheme().then(setTheme)
+
+  useEffect(() => {
+    loadTheme()
+  }, [])
 
   useEffect(() => {
     window.api.getAutostart().then(setAutostart)
@@ -146,6 +159,7 @@ function Settings() {
       load()
       loadAliases()
       loadIdle()
+      loadTheme()
       window.api.getDailyGoal().then(showGoal)
     })
   }
@@ -521,6 +535,22 @@ function Settings() {
           <p className="card-hint">
             Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
           </p>
+        </section>
+        <section className="section">
+          <h2>Motyw</h2>
+          <div className="tabs theme-switch" role="group" aria-label="Motyw">
+            {THEME_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={theme === option.value ? 'tab active' : 'tab'}
+                aria-pressed={theme === option.value}
+                onClick={() => window.api.setTheme(option.value).then(setTheme)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </section>
         <section className="section">
           <h2>Uruchamianie</h2>

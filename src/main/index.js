@@ -12,6 +12,7 @@ import { createGoalNotifier } from './goalNotifier.js'
 import { createTabServer, TAB_SERVER_PORT } from './tabServer.js'
 import { extensionStatus } from '../core/extensionStatus.js'
 import { getToday } from '../core/date.js'
+import { parseTheme } from '../core/theme.js'
 import { createPause } from '../core/pause.js'
 import { needsOnboarding, finishOnboarding } from '../core/onboarding.js'
 import { parseIdleLimit } from '../core/idleLimit.js'
@@ -96,6 +97,17 @@ if (!gotLock) {
   app.on('second-instance', showMainWindow)
   app.whenReady().then(() => {
     const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
+    // Motyw ustawiamy przed utworzeniem okien, żeby od razu miały dobre kolory.
+    const applyTheme = () => {
+      nativeTheme.themeSource = parseTheme(db.getSetting('theme'))
+    }
+    applyTheme()
+    ipcMain.handle('get-theme', () => parseTheme(db.getSetting('theme')))
+    ipcMain.handle('set-theme', (event, value) => {
+      db.setSetting('theme', parseTheme(value))
+      applyTheme()
+      return nativeTheme.themeSource
+    })
     ipcMain.handle('get-today', () => db.getDay(getToday()))
     ipcMain.handle('needs-onboarding', () => needsOnboarding(db))
     ipcMain.handle('finish-onboarding', (event, selection) => finishOnboarding(db, selection))
@@ -245,6 +257,7 @@ if (!gotLock) {
       } catch {
         return { ok: false, reason: 'restore' }
       }
+      applyTheme()
       return { ok: true }
     })
 

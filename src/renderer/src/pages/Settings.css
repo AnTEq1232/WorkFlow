@@ -356,3 +356,11 @@
 .extension-steps button {
   margin: 0 8px;
 }
+
+.theme-switch {
+  display: inline-flex;
+}
+
+.theme-switch .tab {
+  padding: 0 14px;
+}
