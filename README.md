@@ -19,7 +19,7 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 - Click the tray icon for a compact version of that view.
 - Daily goal with a progress bar and a notification.
 - First-run screen with suggested programs, websites and a daily goal.
-- Pause tracking from the tray menu; dark theme follows Windows.
+- Pause tracking from the tray menu; light and dark theme, or the same as Windows.
 - Export usage to CSV, back up and restore all data.
 - Settings list recently detected windows, so you can add a rule in two clicks.
 - Runs in the background with a system tray icon and starts with Windows.

@@ -33,7 +33,9 @@ const api = {
   getExtensionInfo: () => ipcRenderer.invoke('get-extension-info'),
   copyExtensionKey: () => ipcRenderer.invoke('copy-extension-key'),
   openExtensionFolder: () => ipcRenderer.invoke('open-extension-folder'),
-  openMain: () => ipcRenderer.invoke('open-main')
+  openMain: () => ipcRenderer.invoke('open-main'),
+  getTheme: () => ipcRenderer.invoke('get-theme'),
+  setTheme: (theme) => ipcRenderer.invoke('set-theme', theme)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
