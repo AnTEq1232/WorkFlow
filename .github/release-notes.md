@@ -1,5 +1,8 @@
 ## What's new
 
+- **New interface:** Today and Week are now one screen with daily bars split by program. Tabs replace the sidebar and Settings are laid out in two columns.
+- **Tray view:** left click the tray icon for a small view of your time. Right click still opens the menu.
+- **Theme choice:** in Settings pick light, dark or the same as Windows.
 - **Browser extension for Brave (optional):** website rules can now match the address of the active tab, not only the window title. A rule like `github.com` works even when the page title does not contain the site name.
 - **New card in Settings:** install steps, buttons to open the extension folder and copy the key, and the connection status.
 - **Fixed:** long rule names are no longer cut off in Settings. The program and website lists are now one below the other.
