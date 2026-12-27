@@ -195,7 +195,7 @@ if (!gotLock) {
     ipcMain.handle('import-rules', async () => {
       const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         properties: ['openFile'],
-        filters: [{ name: 'Reguły (JSON, CSV)', extensions: ['json', 'csv'] }]
+        filters: [{ name: 'Rules (JSON, CSV)', extensions: ['json', 'csv'] }]
       })
       if (canceled || filePaths.length === 0) return { ok: false, canceled: true }
       let parsed
@@ -217,7 +217,7 @@ if (!gotLock) {
     ipcMain.handle('export-backup', async () => {
       const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
         defaultPath: `workflow-backup-${getToday()}.json`,
-        filters: [{ name: 'Kopia WorkFlow', extensions: ['json'] }]
+        filters: [{ name: 'WorkFlow backup', extensions: ['json'] }]
       })
       if (canceled || !filePath) return { ok: false, canceled: true }
       try {
@@ -232,7 +232,7 @@ if (!gotLock) {
     ipcMain.handle('restore-backup', async () => {
       const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         properties: ['openFile'],
-        filters: [{ name: 'Kopia WorkFlow', extensions: ['json'] }]
+        filters: [{ name: 'WorkFlow backup', extensions: ['json'] }]
       })
       if (canceled || filePaths.length === 0) return { ok: false, canceled: true }
       let backup
@@ -245,11 +245,11 @@ if (!gotLock) {
       const rules = backup.rules.apps.length + backup.rules.sites.length
       const { response } = await dialog.showMessageBox(mainWindow, {
         type: 'warning',
-        buttons: ['Anuluj', 'Zastąp dane'],
+        buttons: ['Cancel', 'Replace data'],
         defaultId: 0,
         cancelId: 0,
-        message: 'Zastąpić wszystkie dane danymi z kopii?',
-        detail: `W kopii: dni z czasem: ${days}, reguły: ${rules}. Obecny czas, reguły, nazwy i ustawienia zostaną usunięte.`
+        message: 'Replace all data with the backup?',
+        detail: `In the backup: days with time: ${days}, rules: ${rules}. Current time, rules, names and settings will be deleted.`
       })
       if (response !== 1) return { ok: false, canceled: true }
       try {

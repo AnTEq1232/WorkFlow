@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WorkFlow",
   "version": "0.1.0",
-  "description": "Wysyła adres aktywnej karty do aplikacji WorkFlow na tym komputerze.",
+  "description": "Sends the address of the active tab to the WorkFlow app on this computer.",
   "minimum_chrome_version": "120",
   "permissions": ["tabs", "storage", "alarms"],
   "host_permissions": ["http://127.0.0.1/*"],

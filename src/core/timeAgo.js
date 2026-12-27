@@ -1,12 +1,12 @@
 export function formatAgo(seconds) {
   if (seconds < 15) {
-    return 'Teraz'
+    return 'Now'
   }
   if (seconds < 60) {
-    return 'Przed chwilą'
+    return 'Just now'
   }
   if (seconds < 3600) {
-    return `${Math.floor(seconds / 60)} min temu`
+    return `${Math.floor(seconds / 60)} min ago`
   }
-  return `${Math.floor(seconds / 3600)} h temu`
+  return `${Math.floor(seconds / 3600)} h ago`
 }

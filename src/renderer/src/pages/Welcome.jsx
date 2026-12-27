@@ -23,7 +23,7 @@ function Welcome({ onDone }) {
       .then(onDone)
       .catch(() => {
         setSaving(false)
-        setError('Nie udało się zapisać. Spróbuj jeszcze raz.')
+        setError('Could not save. Try again.')
       })
   }
 
@@ -31,15 +31,15 @@ function Welcome({ onDone }) {
     <main className="welcome">
       <div className="welcome-box">
         <header className="page-header">
-          <h1>Witaj w WorkFlow</h1>
+          <h1>Welcome to WorkFlow</h1>
           <p>
-            Aplikacja liczy czas tylko w tym, co wybierzesz. Dane zostają na Twoim komputerze, a
-            wszystko zmienisz później w Ustawieniach.
+            The app counts time only in what you choose. Your data stays on your computer, and you
+            can change everything later in Settings.
           </p>
         </header>
 
         <div className="card">
-          <h2>Programy</h2>
+          <h2>Programs</h2>
           <div className="welcome-options">
             {STARTER_APPS.map(({ value, name }) => (
               <label className="check-row" key={value}>
@@ -55,7 +55,7 @@ function Welcome({ onDone }) {
         </div>
 
         <div className="card">
-          <h2>Strony</h2>
+          <h2>Websites</h2>
           <div className="welcome-options">
             {STARTER_SITES.map((site) => (
               <label className="check-row" key={site}>
@@ -71,7 +71,7 @@ function Welcome({ onDone }) {
         </div>
 
         <div className="card">
-          <h2>Cel dzienny (opcjonalnie)</h2>
+          <h2>Daily goal (optional)</h2>
           <label className="welcome-goal">
             <input
               type="number"
@@ -80,7 +80,7 @@ function Welcome({ onDone }) {
               value={goalHours}
               onChange={(e) => setGoalHours(e.target.value)}
             />
-            <span>godzin dziennie, 0 wyłącza cel</span>
+            <span>hours a day, 0 turns the goal off</span>
           </label>
         </div>
 
@@ -88,7 +88,7 @@ function Welcome({ onDone }) {
 
         <div className="welcome-actions">
           <button type="button" className="btn-ghost" disabled={saving} onClick={() => finish()}>
-            Pomiń
+            Skip
           </button>
           <button
             type="button"
@@ -96,7 +96,7 @@ function Welcome({ onDone }) {
             disabled={saving}
             onClick={() => finish({ apps, sites, goalHours })}
           >
-            Zacznij
+            Start
           </button>
         </div>
       </div>

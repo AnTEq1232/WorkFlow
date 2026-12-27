@@ -9,7 +9,7 @@ function TrayPopup() {
       </main>
       <footer className="popup-footer">
         <button type="button" className="btn-primary" onClick={() => window.api.openMain()}>
-          Otwórz WorkFlow
+          Open WorkFlow
         </button>
       </footer>
     </div>

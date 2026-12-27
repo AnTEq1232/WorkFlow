@@ -6,30 +6,30 @@ import { aliasOf } from '../../../core/rulesExport'
 import ExtensionCard from '../components/ExtensionCard'
 import './Settings.css'
 
-const SAVE_ERROR = 'Nie udało się zapisać pliku.'
+const SAVE_ERROR = 'Could not save the file.'
 
 const USAGE_ERRORS = {
-  range: 'Wybierz poprawne daty: „od” nie może być później niż „do”.',
-  empty: 'Brak danych z tych dni.',
+  range: 'Choose valid dates: “from” cannot be later than “to”.',
+  empty: 'No data for these days.',
   write: SAVE_ERROR
 }
 
 const BACKUP_ERRORS = {
   write: SAVE_ERROR,
-  invalid: 'To nie jest poprawna pełna kopia WorkFlow. Nic nie zmieniono.',
-  restore: 'Nie udało się przywrócić kopii. Nic nie zmieniono.'
+  invalid: 'This is not a valid WorkFlow backup. Nothing was changed.',
+  restore: 'Could not restore the backup. Nothing was changed.'
 }
 
 const RULE_ERRORS = {
-  empty: 'Nazwa nie może być pusta',
-  exists: 'Taka reguła już istnieje',
-  missing: 'Tej reguły już nie ma'
+  empty: 'The name cannot be empty',
+  exists: 'This rule already exists',
+  missing: 'This rule no longer exists'
 }
 
 const THEME_OPTIONS = [
-  { value: 'system', label: 'Jak w Windows' },
-  { value: 'light', label: 'Jasny' },
-  { value: 'dark', label: 'Ciemny' }
+  { value: 'system', label: 'Same as Windows' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' }
 ]
 
 function Settings() {
@@ -88,7 +88,7 @@ function Settings() {
     window.api
       .getDailyGoal()
       .then(showGoal)
-      .catch(() => setGoalError('Nie udało się wczytać celu.'))
+      .catch(() => setGoalError('Could not load the goal.'))
       .finally(() => setGoalLoading(false))
   }, [])
 
@@ -134,7 +134,7 @@ function Settings() {
     setBackupMessage('')
     setBackupError('')
     window.api.exportRules(format).then((result) => {
-      if (result.ok) setBackupMessage('Zapisano ✓')
+      if (result.ok) setBackupMessage('Saved ✓')
       else if (!result.canceled) setBackupError(SAVE_ERROR)
     })
   }
@@ -143,7 +143,7 @@ function Settings() {
     setFullStatus(null)
     window.api.exportBackup().then((result) => {
       if (result.canceled) return
-      const text = result.ok ? 'Zapisano ✓' : BACKUP_ERRORS[result.reason]
+      const text = result.ok ? 'Saved ✓' : BACKUP_ERRORS[result.reason]
       setFullStatus({ ok: result.ok, text })
     })
   }
@@ -152,7 +152,7 @@ function Settings() {
     setFullStatus(null)
     window.api.restoreBackup().then((result) => {
       if (result.canceled) return
-      const text = result.ok ? 'Przywrócono ✓' : BACKUP_ERRORS[result.reason]
+      const text = result.ok ? 'Restored ✓' : BACKUP_ERRORS[result.reason]
       setFullStatus({ ok: result.ok, text })
       if (!result.ok) return
       // Przywrócenie zmienia wszystko, więc wczytujemy ekran od nowa.
@@ -168,7 +168,7 @@ function Settings() {
     setUsageStatus(null)
     window.api.exportUsage(usageFrom, usageTo).then((result) => {
       if (result.canceled) return
-      const text = result.ok ? 'Zapisano ✓' : USAGE_ERRORS[result.reason]
+      const text = result.ok ? 'Saved ✓' : USAGE_ERRORS[result.reason]
       setUsageStatus({ ok: result.ok, text })
     })
   }
@@ -179,11 +179,11 @@ function Settings() {
     window.api.importRules().then((result) => {
       if (result.canceled) return
       if (!result.ok) {
-        setBackupError('Nieprawidłowy plik. Wybierz plik .json lub .csv z WorkFlow.')
+        setBackupError('Invalid file. Choose a .json or .csv file from WorkFlow.')
         return
       }
-      let message = `Dodano ${result.added}, pominięto ${result.skipped}`
-      if (result.invalid > 0) message += `, odrzucono ${result.invalid}`
+      let message = `Added ${result.added}, skipped ${result.skipped}`
+      if (result.invalid > 0) message += `, rejected ${result.invalid}`
       setBackupMessage(message)
       // Import mógł dodać reguły i aliasy, więc wczytujemy obie listy na nowo.
       load()
@@ -199,7 +199,7 @@ function Settings() {
         showGoal(saved)
         setGoalSaved(true)
       })
-      .catch(() => setGoalError('Nie udało się zapisać celu.'))
+      .catch(() => setGoalError('Could not save the goal.'))
   }
 
   function handleSaveIdle() {
@@ -282,7 +282,7 @@ function Settings() {
           <button
             type="button"
             className="btn-ghost"
-            title="Zapisz regułę"
+            title="Save rule"
             // Bez tego pole straciłoby fokus (onBlur) zanim kliknięcie dotrze do przycisku.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleSaveRule(kind, value)}
@@ -290,7 +290,7 @@ function Settings() {
             ✓
           </button>
           <button type="button" className="btn-danger" onClick={() => handleRemove(kind, value)}>
-            Usuń
+            Delete
           </button>
         </li>
       )
@@ -319,14 +319,14 @@ function Settings() {
           <span className="rule-label" title={value}>
             <span className="rule-name">{alias || value}</span>
             {alias && <span className="rule-original">{value}</span>}
-            <span className="rule-kind">{kind === 'apps' ? 'program' : 'strona'}</span>
+            <span className="rule-kind">{kind === 'apps' ? 'program' : 'website'}</span>
           </span>
         )}
         {isEditing ? (
           <button
             type="button"
             className="btn-ghost"
-            title="Zapisz nazwę"
+            title="Save name"
             // Bez tego pole straciłoby fokus (onBlur) zanim kliknięcie dotrze do przycisku.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleSaveAlias(value)}
@@ -337,7 +337,7 @@ function Settings() {
           <button
             type="button"
             className="btn-ghost"
-            title="Zmień nazwę"
+            title="Rename"
             onClick={() => handleStartEdit(kind, value)}
           >
             ✎
@@ -349,11 +349,11 @@ function Settings() {
             className="btn-ghost"
             onClick={() => handleStartRuleEdit(kind, value)}
           >
-            Edytuj
+            Edit
           </button>
         )}
         <button type="button" className="btn-danger" onClick={() => handleRemove(kind, value)}>
-          Usuń
+          Delete
         </button>
       </li>
     )
@@ -381,25 +381,26 @@ function Settings() {
     <div className="settings">
       <div className="settings-col">
         <section className="section">
-          <h2>Co liczyć</h2>
+          <h2>What to count</h2>
           <div className="rule-form">
             <input
               type="text"
-              placeholder="Program lub tytuł strony"
+              placeholder="Program or website title"
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
               <option value="apps">Program</option>
-              <option value="sites">Strona</option>
+              <option value="sites">Website</option>
             </select>
             <button type="button" onClick={handleAdd} className="btn-primary">
-              Dodaj
+              Add
             </button>
           </div>
           <p className="card-hint">
-            Program: nazwa z listy wyżej albo plik .exe (np. Code.exe). Strona: fragment tytułu okna
-            (np. GitHub). Gwiazdka * oznacza dowolny tekst, np. github*workflow.
+            Program: a name from the recent windows list or an .exe file (e.g. Code.exe). Website:
+            part of the window title (e.g. GitHub). An asterisk * means any text, e.g.
+            github*workflow.
           </p>
           <ul className="rule-list">
             {rules.apps.map((app) => renderRule('apps', app))}
@@ -408,7 +409,7 @@ function Settings() {
         </section>
         <section className="section">
           <div className="card-head">
-            <h2>Ostatnio wykryte okna</h2>
+            <h2>Recently seen windows</h2>
             <div className="card-head-right">
               <button
                 type="button"
@@ -416,12 +417,12 @@ function Settings() {
                 onClick={handleClearRecent}
                 disabled={recent.length === 0}
               >
-                Wyczyść
+                Clear
               </button>
             </div>
           </div>
           {recent.length === 0 ? (
-            <p className="empty-note">Brak wykrytych okien, popracuj chwilę.</p>
+            <p className="empty-note">No windows seen yet, work for a moment.</p>
           ) : (
             <ul className="recent-list">
               {recent.map((item) => (
@@ -430,7 +431,7 @@ function Settings() {
                   <span className="recent-title">{item.title}</span>
                   <div className="recent-actions">
                     {isCovered(item, rules) ? (
-                      <span className="badge-added">dodane</span>
+                      <span className="badge-added">added</span>
                     ) : (
                       <>
                         <button
@@ -445,7 +446,7 @@ function Settings() {
                           className="btn-secondary"
                           onClick={() => handlePick('sites', item.title)}
                         >
-                          Strona
+                          Website
                         </button>
                       </>
                     )}
@@ -455,22 +456,22 @@ function Settings() {
             </ul>
           )}
           <p className="card-hint">
-            Ostatnie 20 okien. Kliknij „Program” lub „Strona”, skróć tekst w polu powyżej i dodaj
-            regułę.
+            The last 20 windows. Click “Program” or “Website”, shorten the text in the field above
+            and add the rule.
           </p>
         </section>
         <ExtensionCard />
       </div>
       <div className="settings-col">
         <section className="section">
-          <h2>Cel dzienny</h2>
+          <h2>Daily goal</h2>
           <div className="rule-form idle-form">
             <div className="idle-field">
               <input
                 type="number"
                 min="0"
                 max="24"
-                aria-label="Godziny"
+                aria-label="Hours"
                 disabled={goalLoading}
                 value={goalHours}
                 onChange={(e) => {
@@ -485,7 +486,7 @@ function Settings() {
                 type="number"
                 min="0"
                 max="59"
-                aria-label="Minuty"
+                aria-label="Minutes"
                 disabled={goalLoading}
                 value={goalMinutes}
                 onChange={(e) => {
@@ -501,17 +502,17 @@ function Settings() {
               onClick={handleSaveGoal}
               disabled={goalLoading}
             >
-              Zapisz
+              Save
             </button>
-            {goalSaved && <span className="card-caption">zapisano ✓</span>}
+            {goalSaved && <span className="card-caption">saved ✓</span>}
             {goalError && <span className="rule-error">{goalError}</span>}
           </div>
           <p className="card-hint">
-            Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
+            You get one notification a day when you reach the goal. 0 h 0 min turns the goal off.
           </p>
         </section>
         <section className="section">
-          <h2>Bezczynność</h2>
+          <h2>Idle time</h2>
           <div className="rule-form idle-form">
             <div className="idle-field">
               <input
@@ -528,17 +529,17 @@ function Settings() {
               <span className="idle-unit">min</span>
             </div>
             <button type="button" className="btn-primary" onClick={handleSaveIdle}>
-              Zapisz
+              Save
             </button>
-            {idleSaved && <span className="card-caption">zapisano ✓</span>}
+            {idleSaved && <span className="card-caption">saved ✓</span>}
           </div>
           <p className="card-hint">
-            Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
+            Stop counting after this many minutes without mouse or keyboard input. From 0.5 to 60.
           </p>
         </section>
         <section className="section">
-          <h2>Motyw</h2>
-          <div className="tabs theme-switch" role="group" aria-label="Motyw">
+          <h2>Theme</h2>
+          <div className="tabs theme-switch" role="group" aria-label="Theme">
             {THEME_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -553,7 +554,7 @@ function Settings() {
           </div>
         </section>
         <section className="section">
-          <h2>Uruchamianie</h2>
+          <h2>Startup</h2>
           <label className="check-row">
             <input
               type="checkbox"
@@ -561,27 +562,27 @@ function Settings() {
               disabled={!autostart.available}
               onChange={handleAutostartChange}
             />
-            <span>Uruchamiaj WorkFlow razem z Windows</span>
+            <span>Start WorkFlow with Windows</span>
           </label>
           <p className="card-hint">
             {autostart.available
-              ? 'Aplikacja startuje w tle, w zasobniku.'
-              : 'Działa tylko w zainstalowanej aplikacji.'}
+              ? 'The app starts in the background, in the tray.'
+              : 'Works only in the installed app.'}
           </p>
         </section>
         <section className="section">
-          <h2>Eksport czasu</h2>
+          <h2>Time export</h2>
           <div className="rule-form idle-form">
             <label className="idle-field">
-              <span className="idle-unit">od</span>
+              <span className="idle-unit">from</span>
               <input type="date" value={usageFrom} onChange={(e) => setUsageFrom(e.target.value)} />
             </label>
             <label className="idle-field">
-              <span className="idle-unit">do</span>
+              <span className="idle-unit">to</span>
               <input type="date" value={usageTo} onChange={(e) => setUsageTo(e.target.value)} />
             </label>
             <button type="button" className="btn-primary" onClick={handleExportUsage}>
-              Zapisz CSV
+              Save CSV
             </button>
           </div>
           {usageStatus && (
@@ -589,40 +590,40 @@ function Settings() {
               {usageStatus.text}
             </p>
           )}
-          <p className="card-hint">Czas dzień po dniu dla każdego programu i strony, do Excela.</p>
+          <p className="card-hint">Daily time for every program and website, ready for Excel.</p>
         </section>
         <section className="section">
-          <h2>Kopia reguł</h2>
+          <h2>Rules backup</h2>
           <div className="backup-row">
-            <span className="backup-label">Eksport</span>
+            <span className="backup-label">Export</span>
             <button type="button" className="btn-secondary" onClick={() => handleExport('json')}>
-              Zapisz JSON
+              Save JSON
             </button>
             <button type="button" className="btn-secondary" onClick={() => handleExport('csv')}>
-              Zapisz CSV
+              Save CSV
             </button>
           </div>
           <div className="backup-row">
             <span className="backup-label">Import</span>
             <button type="button" className="btn-secondary" onClick={handleImport}>
-              Wczytaj z pliku…
+              Load from file…
             </button>
           </div>
           {backupMessage && <p className="card-caption backup-status">{backupMessage}</p>}
           {backupError && <p className="rule-error backup-status">{backupError}</p>}
           <p className="card-hint">
-            Eksport zawiera programy, strony i aliasy. Import dodaje tylko nowe reguły, istniejących
-            nie zmienia. Obsługuje pliki .json i .csv.
+            The export contains programs, websites and names. Import only adds new rules and does
+            not change existing ones. Supports .json and .csv files.
           </p>
         </section>
         <section className="section">
-          <h2>Pełna kopia danych</h2>
+          <h2>Full backup</h2>
           <div className="backup-row">
             <button type="button" className="btn-secondary" onClick={handleExportBackup}>
-              Zapisz kopię…
+              Save backup…
             </button>
             <button type="button" className="btn-secondary" onClick={handleRestoreBackup}>
-              Przywróć z pliku…
+              Restore from file…
             </button>
           </div>
           {fullStatus && (
@@ -631,8 +632,8 @@ function Settings() {
             </p>
           )}
           <p className="card-hint">
-            Czas, reguły, nazwy i ustawienia w jednym pliku. Przywrócenie zastępuje wszystkie obecne
-            dane. Autostart ustawiasz osobno.
+            Time, rules, names and settings in one file. Restoring replaces all current data.
+            Autostart is set separately.
           </p>
         </section>
       </div>

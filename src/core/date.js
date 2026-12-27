@@ -22,7 +22,7 @@ export function getFormatDay(date = new Date()) {
     day: 'numeric'
   }
 
-  const dayFormat = date.toLocaleDateString('pl-PL', opcje)
+  const dayFormat = date.toLocaleDateString('en-GB', opcje)
 
   return dayFormat
 }
@@ -40,18 +40,18 @@ export function getCurrentWeekRange(date = new Date()) {
   const mondayDay = monday.getDate()
   const sundayDay = sunday.getDate()
 
-  // Wyciągamy odmienioną nazwę miesiąca ("grudnia", "listopada", "stycznia")
-  const getPolishMonth = (d) =>
-    d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }).split(' ')[1]
+  // Wyciągamy nazwę miesiąca ("December", "January")
+  const getMonthName = (d) =>
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }).split(' ')[1]
 
-  const mondayMonth = getPolishMonth(monday)
-  const sundayMonth = getPolishMonth(sunday)
+  const mondayMonth = getMonthName(monday)
+  const sundayMonth = getMonthName(sunday)
 
   if (mondayMonth === sundayMonth) {
-    return `Bieżący tydzień: ${mondayDay}–${sundayDay} ${sundayMonth}`
+    return `This week: ${mondayDay}–${sundayDay} ${sundayMonth}`
   }
 
-  return `Bieżący tydzień: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
+  return `This week: ${mondayDay} ${mondayMonth}–${sundayDay} ${sundayMonth}`
 }
 
 // Data przesunięta o podaną liczbę tygodni (ujemna = wstecz).
@@ -69,7 +69,7 @@ export function getWeekLabel(offset, now = new Date()) {
 
   const days = getWeekDays(date)
   const year = days[6].slice(0, 4)
-  const label = range.replace('Bieżący tydzień: ', '')
+  const label = range.replace('This week: ', '')
   return year === String(now.getFullYear()) ? label : `${label} ${year}`
 }
 

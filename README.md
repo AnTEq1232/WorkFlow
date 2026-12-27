@@ -2,7 +2,7 @@
 
 A Windows desktop app that automatically tracks how many hours a day you actually spend programming.
 
-<a href="docs/presentation.mp4"><img width="540" alt="WorkFlow video presentation (in Polish, sample data)" src="docs/presentation.gif" /></a>
+<a href="docs/presentation.mp4"><img width="540" alt="WorkFlow video presentation (sample data)" src="docs/presentation.gif" /></a>
 
 <img width="642" alt="Time screen" src="docs/time.png" />
 
@@ -22,7 +22,7 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 - First-run screen with suggested programs, websites and a daily goal.
 - Pause tracking from the tray menu; light and dark theme, or the same as Windows.
 - Import and export rules (JSON or CSV), export usage to CSV, back up and restore all data.
-- Settings list recently detected windows, so you can add a rule in two clicks.
+- Settings list recently seen windows, so you can add a rule in two clicks.
 - Runs in the background with a system tray icon and can start with Windows.
 - All data stays on your computer.
 
@@ -36,16 +36,16 @@ The installer is not code-signed, so Windows SmartScreen or your antivirus may s
 
 ## How to add programs and websites
 
-- **Program:** the program name shown in the recent windows list (for example `Visual Studio Code`) or its executable file name (`Code.exe`).
+- **Program:** the program name shown in the recently seen windows list (for example `Visual Studio Code`) or its executable file name (`Code.exe`).
 - **Website:** a fragment of the browser window title, for example `GitHub`. `*` stands for any text. With the browser extension, the rule is also matched against the URL of the active tab.
-- In Settings, the "Recently detected windows" list shows what the app has seen. Click **Program** or **Strona** to copy it into the form, shorten the text and add the rule.
+- In Settings, the "Recently seen windows" list shows what the app has seen. Click **Program** or **Website** to copy it into the form, shorten the text and add the rule.
 
 <img width="629" alt="Settings screen" src="docs/settings.png" />
 <img width="270" alt="Tray view" src="docs/tray.png" />
 
 ## Browser extension (Brave)
 
-Optional. It sends the address of the active tab to the app on your computer, so website rules work even when the title does not contain the site name. Open **Settings** and follow the steps in the "Rozszerzenie przeglądarki" card.
+Optional. It sends the address of the active tab to the app on your computer, so website rules work even when the title does not contain the site name. Open **Settings** and follow the steps in the "Browser extension" card.
 
 ## Tech stack
 

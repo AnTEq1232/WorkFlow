@@ -11,5 +11,5 @@ portInput.value = port
 document.querySelector('form').addEventListener('submit', async (event) => {
   event.preventDefault()
   await chrome.storage.local.set({ key: input.value.trim(), port: Number(portInput.value) })
-  document.getElementById('status').textContent = 'Zapisano.'
+  document.getElementById('status').textContent = 'Saved.'
 })
