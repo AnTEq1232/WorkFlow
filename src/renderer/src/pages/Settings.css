@@ -316,3 +316,16 @@
 .backup-status {
   margin-top: 12px;
 }
+
+/* Kroki instalacji rozszerzenia */
+.extension-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.extension-steps button {
+  margin: 0 8px;
+}
