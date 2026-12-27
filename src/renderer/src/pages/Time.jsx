@@ -10,7 +10,7 @@ import { getDisplayName } from '../../../core/aliases'
 import './Time.css'
 
 // Jeden widok zamiast „Dziś” i „Tydzień”. compact to wersja do okienka przy zasobniku.
-const format = (day, options) => new Date(day).toLocaleDateString('pl-PL', options)
+const format = (day, options) => new Date(day).toLocaleDateString('en-GB', options)
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 async function loadWeek(offset) {
@@ -65,7 +65,7 @@ function Time({ compact = false }) {
     setOffset((current) => current + step)
   }
 
-  if (loadError) return <p className="load-error">Nie udało się wczytać danych.</p>
+  if (loadError) return <p className="load-error">Could not load the data.</p>
   // Po zmianie tygodnia czekamy na nowe dane, żeby nie mignęły stare pod innymi datami.
   if (!data || data.offset !== offset) return null
 
@@ -83,21 +83,21 @@ function Time({ compact = false }) {
   if (day) {
     lines.push(
       day.day === today
-        ? 'Dzisiaj'
+        ? 'Today'
         : capitalize(format(day.day, { weekday: 'long', day: 'numeric', month: 'long' }))
     )
-    if (progress?.reached) lines.push(`cel ${toHours(goal * 60)} osiągnięty ✓`)
+    if (progress?.reached) lines.push(`${toHours(goal * 60)} goal reached ✓`)
     else if (progress && day.day === today) {
-      lines.push(`do celu ${toHours(goal * 60)} zostało ${toHours(progress.remainingSeconds)}`)
-    } else if (progress) lines.push(`${progress.percent}% z ${toHours(goal * 60)}`)
+      lines.push(`${toHours(progress.remainingSeconds)} left to your ${toHours(goal * 60)} goal`)
+    } else if (progress) lines.push(`${progress.percent}% of ${toHours(goal * 60)}`)
   } else {
-    lines.push(offset === 0 ? 'Ten tydzień' : 'Cały tydzień')
+    lines.push(offset === 0 ? 'This week' : 'Whole week')
     lines.push(
-      `średnio ${toHours(week.average)} dziennie (z ${week.averageDays} ${
-        week.averageDays === 1 ? 'dnia' : 'dni'
+      `${toHours(week.average)} a day on average (over ${week.averageDays} ${
+        week.averageDays === 1 ? 'day' : 'days'
       })`
     )
-    if (week.best) lines.push(`najlepszy dzień: ${format(week.best, { weekday: 'long' })}`)
+    if (week.best) lines.push(`best day: ${format(week.best, { weekday: 'long' })}`)
   }
 
   return (
@@ -109,13 +109,13 @@ function Time({ compact = false }) {
         </div>
         {!compact && (
           <div className="week-nav">
-            <button type="button" aria-label="Poprzedni tydzień" onClick={() => changeWeek(-1)}>
+            <button type="button" aria-label="Previous week" onClick={() => changeWeek(-1)}>
               ‹
             </button>
-            <span>{getWeekLabel(offset).replace('Bieżący tydzień: ', '')}</span>
+            <span>{getWeekLabel(offset).replace('This week: ', '')}</span>
             <button
               type="button"
-              aria-label="Następny tydzień"
+              aria-label="Next week"
               disabled={offset === 0}
               onClick={() => changeWeek(1)}
             >
@@ -126,7 +126,7 @@ function Time({ compact = false }) {
       </header>
 
       {progress && (
-        <div className="goal-track" role="img" aria-label={`${progress.percent}% celu`}>
+        <div className="goal-track" role="img" aria-label={`${progress.percent}% of the goal`}>
           <div style={{ width: `${progress.percent}%` }} />
         </div>
       )}
@@ -161,13 +161,13 @@ function Time({ compact = false }) {
           aria-pressed={selected === null}
           onClick={() => setPicked(null)}
         >
-          <span className="day-name">{compact ? 'Razem' : 'Cały tydzień'}</span>
+          <span className="day-name">{compact ? 'Total' : 'Whole week'}</span>
           <strong>{toHours(week.total)}</strong>
         </button>
       </div>
 
       {programs.length === 0 ? (
-        <p className="empty-note">Brak danych.</p>
+        <p className="empty-note">No data.</p>
       ) : (
         <ul className="programs">
           {programs.map((item) => (
@@ -184,8 +184,8 @@ function Time({ compact = false }) {
       {offset === 0 && (
         <p className="time-last">
           {last
-            ? `Ostatnia aktywność: ${getDisplayName(last.label, aliases)}, ${formatAgo(last.secondsAgo).toLowerCase()}`
-            : 'Brak aktywności od uruchomienia aplikacji.'}
+            ? `Last activity: ${getDisplayName(last.label, aliases)}, ${formatAgo(last.secondsAgo).toLowerCase()}`
+            : 'No activity since the app started.'}
         </p>
       )}
     </div>

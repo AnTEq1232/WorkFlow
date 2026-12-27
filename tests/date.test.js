@@ -29,7 +29,7 @@ describe('getLastDays', () => {
 describe('getFormaDay', () => {
   it('Zwraca sformatowa date', () => {
     const result = getFormatDay(new Date(2026, 11, 1))
-    expect(result).toBe('wtorek, 1 grudnia 2026')
+    expect(result).toBe('Tuesday, 1 December 2026')
   })
 })
 
@@ -39,7 +39,7 @@ describe('getCurrentWeekRange', () => {
     const tuesday = new Date(2026, 11, 8) // wtorek, 8 grudnia 2026
     const sunday = new Date(2026, 11, 13) // niedziela, 13 grudnia 2026
 
-    const expected = 'Bieżący tydzień: 7–13 grudnia'
+    const expected = 'This week: 7–13 December'
 
     expect(getCurrentWeekRange(monday)).toBe(expected)
     expect(getCurrentWeekRange(tuesday)).toBe(expected)
@@ -49,15 +49,15 @@ describe('getCurrentWeekRange', () => {
   it('zmienia zakres na nowy tydzień w kolejny poniedziałek', () => {
     const nextMonday = new Date(2026, 11, 14) // poniedziałek, 14 grudnia 2026
 
-    expect(getCurrentWeekRange(nextMonday)).toBe('Bieżący tydzień: 14–20 grudnia')
+    expect(getCurrentWeekRange(nextMonday)).toBe('This week: 14–20 December')
   })
 
   it('wyświetla obie nazwy miesięcy, gdy tydzień jest na przełomie miesiąca lub roku', () => {
     const turnOfMonth = new Date(2026, 11, 2) // środa, 2 grudnia 2026 (tydzień 30 lis - 6 gru)
     const newYearsEve = new Date(2026, 11, 31) // czwartek, 31 grudnia 2026 (tydzień 28 gru - 3 sty)
 
-    expect(getCurrentWeekRange(turnOfMonth)).toBe('Bieżący tydzień: 30 listopada–6 grudnia')
-    expect(getCurrentWeekRange(newYearsEve)).toBe('Bieżący tydzień: 28 grudnia–3 stycznia')
+    expect(getCurrentWeekRange(turnOfMonth)).toBe('This week: 30 November–6 December')
+    expect(getCurrentWeekRange(newYearsEve)).toBe('This week: 28 December–3 January')
   })
 
   it('nie modyfikuje oryginalnego obiektu Date przekazanego jako argument', () => {
@@ -72,7 +72,7 @@ describe('getCurrentWeekRange', () => {
   it('używa dzisiejszej daty, gdy nie przekazano żadnego argumentu', () => {
     const result = getCurrentWeekRange()
 
-    expect(result).toMatch(/^Bieżący tydzień: \d{1,2}( [a-ząćęłńóśźż]+)?–\d{1,2} [a-ząćęłńóśźż]+$/)
+    expect(result).toMatch(/^This week: \d{1,2}( [A-Za-z]+)?–\d{1,2} [A-Za-z]+$/)
   })
 })
 
@@ -127,14 +127,14 @@ describe('getWeekLabel', () => {
   const now = new Date(2026, 11, 24)
 
   it('biezacy tydzien ma dopisek', () => {
-    expect(getWeekLabel(0, now)).toBe('Bieżący tydzień: 21–27 grudnia')
+    expect(getWeekLabel(0, now)).toBe('This week: 21–27 December')
   })
 
   it('wczesniejszy tydzien to same daty', () => {
-    expect(getWeekLabel(-1, now)).toBe('14–20 grudnia')
+    expect(getWeekLabel(-1, now)).toBe('14–20 December')
   })
 
   it('dopisuje rok, gdy tydzien jest z innego roku', () => {
-    expect(getWeekLabel(-2, new Date(2027, 0, 6))).toBe('21–27 grudnia 2026')
+    expect(getWeekLabel(-2, new Date(2027, 0, 6))).toBe('21–27 December 2026')
   })
 })

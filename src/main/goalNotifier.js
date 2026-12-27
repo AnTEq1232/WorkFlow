@@ -13,8 +13,8 @@ export function createGoalNotifier(db, icon) {
     // Dzień zapisujemy w bazie, żeby restart aplikacji nie powtórzył powiadomienia.
     db.setSetting('goalNotifiedDay', today)
     new Notification({
-      title: 'Cel dzienny osiągnięty',
-      body: `Masz już ${toHours(goal * 60)} pracy. Dobra robota!`,
+      title: 'Daily goal reached',
+      body: `You have ${toHours(goal * 60)} of work today. Well done!`,
       icon
     }).show()
   }

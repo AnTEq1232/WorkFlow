@@ -7,11 +7,11 @@ export function createTray(icon, showMainWindow, pause, onPauseChange) {
 
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Otwórz WorkFlow',
+      label: 'Open WorkFlow',
       click: showMainWindow
     },
     {
-      label: 'Wstrzymaj liczenie',
+      label: 'Pause tracking',
       type: 'checkbox',
       checked: pause.isPaused(),
       click: (item) => {
@@ -20,7 +20,7 @@ export function createTray(icon, showMainWindow, pause, onPauseChange) {
       }
     },
     {
-      label: 'Zamknij',
+      label: 'Quit',
       click: () => {
         app.quit()
       }

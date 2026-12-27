@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { formatAgo } from '../../../core/timeAgo'
 
 const STATUS = {
-  connected: 'Połączone',
-  silent: 'Brak sygnału (Brave zamknięty albo rozszerzenie wyłączone)',
-  never: 'Jeszcze niepołączone',
-  portBusy: 'Port jest zajęty przez inny program. Uruchom WorkFlow ponownie.'
+  connected: 'Connected',
+  silent: 'No signal (Brave is closed or the extension is off)',
+  never: 'Not connected yet',
+  portBusy: 'The port is used by another program. Restart WorkFlow.'
 }
 
 // Karta w Ustawieniach: instalacja rozszerzenia i stan połączenia.
@@ -40,35 +40,35 @@ function ExtensionCard() {
   return (
     <section className="section">
       <div className="card-head">
-        <h2>Rozszerzenie przeglądarki</h2>
+        <h2>Browser extension</h2>
         <span className="card-caption" role="status">
           {STATUS[info.status]}
-          {info.ago !== null && ` · ostatni sygnał: ${formatAgo(info.ago)}`}
+          {info.ago !== null && ` · last signal: ${formatAgo(info.ago)}`}
         </span>
       </div>
       <ol className="extension-steps">
         <li>
-          W Brave otwórz <code>brave://extensions</code> i włącz „Tryb programisty”.
+          In Brave open <code>brave://extensions</code> and turn on “Developer mode”.
         </li>
         <li>
-          Kliknij „Załaduj rozpakowane” i wskaż folder rozszerzenia.
+          Click “Load unpacked” and choose the extension folder.
           <button type="button" className="btn-secondary" onClick={handleOpenFolder}>
-            Otwórz folder
+            Open folder
           </button>
         </li>
         <li>
-          W opcjach rozszerzenia wklej klucz i zapisz.
+          Paste the key into the extension options and save.
           <button type="button" className="btn-secondary" onClick={handleCopy}>
-            Kopiuj klucz
+            Copy key
           </button>
-          {copied && <span className="card-caption">skopiowano ✓</span>}
+          {copied && <span className="card-caption">copied ✓</span>}
         </li>
-        {info.customPort && <li>W polu „Port” wpisz {info.customPort}.</li>}
+        {info.customPort && <li>Enter {info.customPort} in the “Port” field.</li>}
       </ol>
-      {folderError && <p className="rule-error">Nie udało się otworzyć folderu.</p>}
+      {folderError && <p className="rule-error">Could not open the folder.</p>}
       <p className="card-hint">
-        Dzięki rozszerzeniu reguły stron porównują adres karty, a nie tylko tytuł okna. Adres
-        zostaje na tym komputerze.
+        With the extension, website rules check the tab address, not only the window title. The
+        address stays on this computer.
       </p>
     </section>
   )

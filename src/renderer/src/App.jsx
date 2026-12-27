@@ -27,14 +27,14 @@ function App() {
             className={page === 'time' ? 'tab active' : 'tab'}
             onClick={() => setPage('time')}
           >
-            Czas
+            Time
           </button>
           <button
             type="button"
             className={page === 'settings' ? 'tab active' : 'tab'}
             onClick={() => setPage('settings')}
           >
-            Ustawienia
+            Settings
           </button>
         </nav>
       </header>
