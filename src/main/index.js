@@ -7,6 +7,7 @@ import icon from '../../resources/icon.png?asset'
 import { createDb } from '../db/db.js'
 import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } from './sampler.js'
 import { createTray, updateTrayTooltip } from './tray.js'
+import { createTrayPopup } from './trayPopup.js'
 import { createGoalNotifier } from './goalNotifier.js'
 import { createTabServer, TAB_SERVER_PORT } from './tabServer.js'
 import { extensionStatus } from '../core/extensionStatus.js'
@@ -25,7 +26,7 @@ let mainWindow = null
 const startHidden = process.argv.includes('--hidden')
 const AUTOSTART_ARGS = ['--hidden']
 
-const windowBackground = () => (nativeTheme.shouldUseDarkColors ? '#0f172a' : '#f4f5f7')
+const windowBackground = () => (nativeTheme.shouldUseDarkColors ? '#0f172a' : '#ffffff')
 
 function createWindow() {
   // Create the browser window.
@@ -34,6 +35,8 @@ function createWindow() {
     backgroundColor: windowBackground(),
     width: 900,
     height: 670,
+    minWidth: 760,
+    minHeight: 560,
     show: false,
     autoHideMenuBar: true,
     icon,
@@ -75,20 +78,22 @@ if (is.dev) {
   app.setPath('userData', join(app.getPath('appData'), 'workflow-dev'))
 }
 
+// Pokazuje główne okno, także gdy było zminimalizowane albo schowane.
+function showMainWindow() {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore()
+  }
+  mainWindow.show()
+  mainWindow.focus()
+}
+
 const gotLock = app.requestSingleInstanceLock()
 
 if (!gotLock) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) {
-        mainWindow.restore()
-      }
-      mainWindow.show()
-      mainWindow.focus()
-    }
-  })
+  app.on('second-instance', showMainWindow)
   app.whenReady().then(() => {
     const db = createDb(join(app.getPath('userData'), 'worktracker.db'))
     ipcMain.handle('get-today', () => db.getDay(getToday()))
@@ -263,7 +268,12 @@ if (!gotLock) {
     mainWindow = createWindow()
     const pause = createPause()
     const refreshTooltip = (today) => updateTrayTooltip(tray, db, today, pause.isPaused())
-    const tray = createTray(icon, mainWindow, pause, () => refreshTooltip(getToday()))
+    const tray = createTray(icon, showMainWindow, pause, () => refreshTooltip(getToday()))
+    const popup = createTrayPopup(tray, windowBackground)
+    ipcMain.handle('open-main', () => {
+      popup.hide()
+      showMainWindow()
+    })
 
     // Bez tego Windows nie pokaże powiadomień od aplikacji.
     app.setAppUserModelId(is.dev ? process.execPath : 'com.antonisalamon.workflow')

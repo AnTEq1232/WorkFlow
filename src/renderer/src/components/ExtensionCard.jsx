@@ -38,7 +38,7 @@ function ExtensionCard() {
   }
 
   return (
-    <div className="card">
+    <section className="section">
       <div className="card-head">
         <h2>Rozszerzenie przeglądarki</h2>
         <span className="card-caption" role="status">
@@ -70,7 +70,7 @@ function ExtensionCard() {
         Dzięki rozszerzeniu reguły stron porównują adres karty, a nie tylko tytuł okna. Adres
         zostaje na tym komputerze.
       </p>
-    </div>
+    </section>
   )
 }
 

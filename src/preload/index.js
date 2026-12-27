@@ -32,7 +32,8 @@ const api = {
     ipcRenderer.invoke('set-daily-goal', hoursText, minutesText),
   getExtensionInfo: () => ipcRenderer.invoke('get-extension-info'),
   copyExtensionKey: () => ipcRenderer.invoke('copy-extension-key'),
-  openExtensionFolder: () => ipcRenderer.invoke('open-extension-folder')
+  openExtensionFolder: () => ipcRenderer.invoke('open-extension-folder'),
+  openMain: () => ipcRenderer.invoke('open-main')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

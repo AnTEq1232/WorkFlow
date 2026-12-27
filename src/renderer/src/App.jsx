@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import Today from './pages/Today'
+import Time from './pages/Time'
 import Settings from './pages/Settings'
-import Week from './pages/Week'
 import Welcome from './pages/Welcome'
 
 function App() {
-  const [page, setPage] = useState('today')
+  const [page, setPage] = useState('time')
   const [welcome, setWelcome] = useState(null) // null = jeszcze nie wiadomo
 
   useEffect(() => {
@@ -20,36 +19,28 @@ function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <div className="logo">
-          <span className="logo-mark">W</span>
-          <span className="logo-name">WorkFlow</span>
-        </div>
-        <nav className="nav">
+      <header className="topbar">
+        <span className="logo">WorkFlow</span>
+        <nav className="tabs">
           <button
-            className={page === 'today' ? 'nav-item active' : 'nav-item'}
-            onClick={() => setPage('today')}
+            type="button"
+            className={page === 'time' ? 'tab active' : 'tab'}
+            onClick={() => setPage('time')}
           >
-            Dziś
+            Czas
           </button>
           <button
-            className={page === 'week' ? 'nav-item active' : 'nav-item'}
-            onClick={() => setPage('week')}
-          >
-            Tydzień
-          </button>
-          <button
-            className={page === 'settings' ? 'nav-item active' : 'nav-item'}
+            type="button"
+            className={page === 'settings' ? 'tab active' : 'tab'}
             onClick={() => setPage('settings')}
           >
             Ustawienia
           </button>
         </nav>
-      </aside>
+      </header>
       <main className="main">
-        {page === 'today' && <Today />}
+        {page === 'time' && <Time />}
         {page === 'settings' && <Settings />}
-        {page === 'week' && <Week />}
       </main>
     </div>
   )

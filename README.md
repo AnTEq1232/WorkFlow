@@ -15,7 +15,8 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 - Counts time only in the programs and websites you choose (editors, IDEs, terminal, documentation, Claude, etc.).
 - Looks at the active window only.
 - Ignores idle time (after 5 minutes without input).
-- Shows today's hours and weekly charts (Monday to Sunday) with time per program, including previous weeks.
+- One time view: daily bars split by program, totals for a day or the whole week, including previous weeks.
+- Click the tray icon for a compact version of that view.
 - Daily goal with a progress bar and a notification.
 - First-run screen with suggested programs, websites and a daily goal.
 - Pause tracking from the tray menu; dark theme follows Windows.

@@ -246,7 +246,7 @@ function Settings() {
 
     if (isRuleEditing) {
       return (
-        <li key={value} className="rule-row">
+        <li key={`${kind}|${value}`} className="rule-row">
           <span className="rule-edit-wrap">
             <input
               type="text"
@@ -283,7 +283,7 @@ function Settings() {
     }
 
     return (
-      <li key={value} className="rule-row">
+      <li key={`${kind}|${value}`} className="rule-row">
         {isEditing ? (
           <input
             type="text"
@@ -305,6 +305,7 @@ function Settings() {
           <span className="rule-label" title={value}>
             <span className="rule-name">{alias || value}</span>
             {alias && <span className="rule-original">{value}</span>}
+            <span className="rule-kind">{kind === 'apps' ? 'program' : 'strona'}</span>
           </span>
         )}
         {isEditing ? (
@@ -363,68 +364,139 @@ function Settings() {
   }
 
   return (
-    <div className="page">
-      <header className="page-header">
-        <h1>Ustawienia</h1>
-        <p>Wybierz programy i strony, które mają być liczone</p>
-      </header>
-
-      <div className="card">
-        <div className="card-head">
-          <h2>Ostatnio wykryte okna</h2>
-          <div className="card-head-right">
-            <span className="card-caption">ostatnie 20, odświeża się na bieżąco</span>
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={handleClearRecent}
-              disabled={recent.length === 0}
-            >
-              Wyczyść
+    <div className="settings">
+      <div className="settings-col">
+        <section className="section">
+          <h2>Co liczyć</h2>
+          <div className="rule-form">
+            <input
+              type="text"
+              placeholder="Program lub tytuł strony"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <select value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="apps">Program</option>
+              <option value="sites">Strona</option>
+            </select>
+            <button type="button" onClick={handleAdd} className="btn-primary">
+              Dodaj
             </button>
           </div>
-        </div>
-        {recent.length === 0 ? (
-          <p className="empty-note">Brak wykrytych okien, popracuj chwilę.</p>
-        ) : (
-          <ul className="recent-list">
-            {recent.map((item) => (
-              <li key={`${item.processName}|${item.title}`} className="recent-row">
-                <span className="recent-program">{item.processName}</span>
-                <span className="recent-title">{item.title}</span>
-                <div className="recent-actions">
-                  {isCovered(item, rules) ? (
-                    <span className="badge-added">dodane</span>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => handlePick('apps', item.processName)}
-                      >
-                        Program
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => handlePick('sites', item.title)}
-                      >
-                        Strona
-                      </button>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
+          <p className="card-hint">
+            Program: nazwa z listy wyżej albo plik .exe (np. Code.exe). Strona: fragment tytułu okna
+            (np. GitHub). Gwiazdka * oznacza dowolny tekst, np. github*workflow.
+          </p>
+          <ul className="rule-list">
+            {rules.apps.map((app) => renderRule('apps', app))}
+            {rules.sites.map((site) => renderRule('sites', site))}
           </ul>
-        )}
-        <p className="card-hint">
-          Kliknij „Program” lub „Strona”, skróć tekst w formularzu poniżej i dodaj regułę.
-        </p>
+        </section>
+        <section className="section">
+          <div className="card-head">
+            <h2>Ostatnio wykryte okna</h2>
+            <div className="card-head-right">
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={handleClearRecent}
+                disabled={recent.length === 0}
+              >
+                Wyczyść
+              </button>
+            </div>
+          </div>
+          {recent.length === 0 ? (
+            <p className="empty-note">Brak wykrytych okien, popracuj chwilę.</p>
+          ) : (
+            <ul className="recent-list">
+              {recent.map((item) => (
+                <li key={`${item.processName}|${item.title}`} className="recent-row">
+                  <span className="recent-program">{item.processName}</span>
+                  <span className="recent-title">{item.title}</span>
+                  <div className="recent-actions">
+                    {isCovered(item, rules) ? (
+                      <span className="badge-added">dodane</span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => handlePick('apps', item.processName)}
+                        >
+                          Program
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => handlePick('sites', item.title)}
+                        >
+                          Strona
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="card-hint">
+            Ostatnie 20 okien. Kliknij „Program” lub „Strona”, skróć tekst w polu powyżej i dodaj
+            regułę.
+          </p>
+        </section>
+        <ExtensionCard />
       </div>
-
-      <div className="card-row">
-        <div className="card">
+      <div className="settings-col">
+        <section className="section">
+          <h2>Cel dzienny</h2>
+          <div className="rule-form idle-form">
+            <div className="idle-field">
+              <input
+                type="number"
+                min="0"
+                max="24"
+                aria-label="Godziny"
+                disabled={goalLoading}
+                value={goalHours}
+                onChange={(e) => {
+                  setGoalHours(e.target.value)
+                  setGoalSaved(false)
+                }}
+              />
+              <span className="idle-unit">h</span>
+            </div>
+            <div className="idle-field">
+              <input
+                type="number"
+                min="0"
+                max="59"
+                aria-label="Minuty"
+                disabled={goalLoading}
+                value={goalMinutes}
+                onChange={(e) => {
+                  setGoalMinutes(e.target.value)
+                  setGoalSaved(false)
+                }}
+              />
+              <span className="idle-unit">min</span>
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleSaveGoal}
+              disabled={goalLoading}
+            >
+              Zapisz
+            </button>
+            {goalSaved && <span className="card-caption">zapisano ✓</span>}
+            {goalError && <span className="rule-error">{goalError}</span>}
+          </div>
+          <p className="card-hint">
+            Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
+          </p>
+        </section>
+        <section className="section">
           <h2>Bezczynność</h2>
           <div className="rule-form idle-form">
             <div className="idle-field">
@@ -449,9 +521,8 @@ function Settings() {
           <p className="card-hint">
             Po ilu minutach bez ruchu myszką i klawiaturą przestać liczyć czas. Od 0,5 do 60 minut.
           </p>
-        </div>
-
-        <div className="card">
+        </section>
+        <section className="section">
           <h2>Uruchamianie</h2>
           <label className="check-row">
             <input
@@ -467,161 +538,73 @@ function Settings() {
               ? 'Aplikacja startuje w tle, w zasobniku.'
               : 'Działa tylko w zainstalowanej aplikacji.'}
           </p>
-        </div>
-      </div>
-
-      <div className="card">
-        <h2>Cel dzienny</h2>
-        <div className="rule-form idle-form">
-          <div className="idle-field">
-            <input
-              type="number"
-              min="0"
-              max="24"
-              aria-label="Godziny"
-              disabled={goalLoading}
-              value={goalHours}
-              onChange={(e) => {
-                setGoalHours(e.target.value)
-                setGoalSaved(false)
-              }}
-            />
-            <span className="idle-unit">h</span>
+        </section>
+        <section className="section">
+          <h2>Eksport czasu</h2>
+          <div className="rule-form idle-form">
+            <label className="idle-field">
+              <span className="idle-unit">od</span>
+              <input type="date" value={usageFrom} onChange={(e) => setUsageFrom(e.target.value)} />
+            </label>
+            <label className="idle-field">
+              <span className="idle-unit">do</span>
+              <input type="date" value={usageTo} onChange={(e) => setUsageTo(e.target.value)} />
+            </label>
+            <button type="button" className="btn-primary" onClick={handleExportUsage}>
+              Zapisz CSV
+            </button>
           </div>
-          <div className="idle-field">
-            <input
-              type="number"
-              min="0"
-              max="59"
-              aria-label="Minuty"
-              disabled={goalLoading}
-              value={goalMinutes}
-              onChange={(e) => {
-                setGoalMinutes(e.target.value)
-                setGoalSaved(false)
-              }}
-            />
-            <span className="idle-unit">min</span>
+          {usageStatus && (
+            <p className={`backup-status ${usageStatus.ok ? 'card-caption' : 'rule-error'}`}>
+              {usageStatus.text}
+            </p>
+          )}
+          <p className="card-hint">Czas dzień po dniu dla każdego programu i strony, do Excela.</p>
+        </section>
+        <section className="section">
+          <h2>Kopia reguł</h2>
+          <div className="backup-row">
+            <span className="backup-label">Eksport</span>
+            <button type="button" className="btn-secondary" onClick={() => handleExport('json')}>
+              Zapisz JSON
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => handleExport('csv')}>
+              Zapisz CSV
+            </button>
           </div>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={handleSaveGoal}
-            disabled={goalLoading}
-          >
-            Zapisz
-          </button>
-          {goalSaved && <span className="card-caption">zapisano ✓</span>}
-          {goalError && <span className="rule-error">{goalError}</span>}
-        </div>
-        <p className="card-hint">
-          Gdy osiągniesz cel, dostaniesz jedno powiadomienie dziennie. 0 h 0 min wyłącza cel.
-        </p>
-      </div>
-
-      <div className="card">
-        <h2>Eksport czasu</h2>
-        <div className="rule-form idle-form">
-          <label className="idle-field">
-            <span className="idle-unit">od</span>
-            <input type="date" value={usageFrom} onChange={(e) => setUsageFrom(e.target.value)} />
-          </label>
-          <label className="idle-field">
-            <span className="idle-unit">do</span>
-            <input type="date" value={usageTo} onChange={(e) => setUsageTo(e.target.value)} />
-          </label>
-          <button type="button" className="btn-primary" onClick={handleExportUsage}>
-            Zapisz CSV
-          </button>
-        </div>
-        {usageStatus && (
-          <p className={`backup-status ${usageStatus.ok ? 'card-caption' : 'rule-error'}`}>
-            {usageStatus.text}
+          <div className="backup-row">
+            <span className="backup-label">Import</span>
+            <button type="button" className="btn-secondary" onClick={handleImport}>
+              Wczytaj z pliku…
+            </button>
+          </div>
+          {backupMessage && <p className="card-caption backup-status">{backupMessage}</p>}
+          {backupError && <p className="rule-error backup-status">{backupError}</p>}
+          <p className="card-hint">
+            Eksport zawiera programy, strony i aliasy. Import dodaje tylko nowe reguły, istniejących
+            nie zmienia. Obsługuje pliki .json i .csv.
           </p>
-        )}
-        <p className="card-hint">Czas dzień po dniu dla każdego programu i strony, do Excela.</p>
-      </div>
-
-      <div className="card">
-        <h2>Kopia reguł</h2>
-        <div className="backup-row">
-          <span className="backup-label">Eksport</span>
-          <button type="button" className="btn-secondary" onClick={() => handleExport('json')}>
-            Zapisz JSON
-          </button>
-          <button type="button" className="btn-secondary" onClick={() => handleExport('csv')}>
-            Zapisz CSV
-          </button>
-        </div>
-        <div className="backup-row">
-          <span className="backup-label">Import</span>
-          <button type="button" className="btn-secondary" onClick={handleImport}>
-            Wczytaj z pliku…
-          </button>
-        </div>
-        {backupMessage && <p className="card-caption backup-status">{backupMessage}</p>}
-        {backupError && <p className="rule-error backup-status">{backupError}</p>}
-        <p className="card-hint">
-          Eksport zawiera programy, strony i aliasy. Import dodaje tylko nowe reguły, istniejących
-          nie zmienia. Obsługuje pliki .json i .csv.
-        </p>
-      </div>
-
-      <div className="card">
-        <h2>Pełna kopia danych</h2>
-        <div className="backup-row">
-          <button type="button" className="btn-secondary" onClick={handleExportBackup}>
-            Zapisz kopię…
-          </button>
-          <button type="button" className="btn-secondary" onClick={handleRestoreBackup}>
-            Przywróć z pliku…
-          </button>
-        </div>
-        {fullStatus && (
-          <p className={`backup-status ${fullStatus.ok ? 'card-caption' : 'rule-error'}`}>
-            {fullStatus.text}
+        </section>
+        <section className="section">
+          <h2>Pełna kopia danych</h2>
+          <div className="backup-row">
+            <button type="button" className="btn-secondary" onClick={handleExportBackup}>
+              Zapisz kopię…
+            </button>
+            <button type="button" className="btn-secondary" onClick={handleRestoreBackup}>
+              Przywróć z pliku…
+            </button>
+          </div>
+          {fullStatus && (
+            <p className={`backup-status ${fullStatus.ok ? 'card-caption' : 'rule-error'}`}>
+              {fullStatus.text}
+            </p>
+          )}
+          <p className="card-hint">
+            Czas, reguły, nazwy i ustawienia w jednym pliku. Przywrócenie zastępuje wszystkie obecne
+            dane. Autostart ustawiasz osobno.
           </p>
-        )}
-        <p className="card-hint">
-          Czas, reguły, nazwy i ustawienia w jednym pliku. Przywrócenie zastępuje wszystkie obecne
-          dane. Autostart ustawiasz osobno.
-        </p>
-      </div>
-
-      <ExtensionCard />
-
-      <div className="card">
-        <h2>Dodaj regułę</h2>
-        <div className="rule-form">
-          <input
-            type="text"
-            placeholder="Nazwa programu lub fragment tytułu strony"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="apps">Program</option>
-            <option value="sites">Strona</option>
-          </select>
-          <button type="button" onClick={handleAdd} className="btn-primary">
-            Dodaj
-          </button>
-        </div>
-        <p className="card-hint">
-          Program: nazwa z listy wyżej albo plik .exe (np. Code.exe). Strona: fragment tytułu okna
-          (np. GitHub). Gwiazdka * oznacza dowolny tekst, np. github*workflow.
-        </p>
-      </div>
-
-      <div className="rule-lists">
-        <div className="card">
-          <h2>Programy</h2>
-          <ul className="rule-list">{rules.apps.map((app) => renderRule('apps', app))}</ul>
-        </div>
-        <div className="card">
-          <h2>Strony</h2>
-          <ul className="rule-list">{rules.sites.map((site) => renderRule('sites', site))}</ul>
-        </div>
+        </section>
       </div>
     </div>
   )
