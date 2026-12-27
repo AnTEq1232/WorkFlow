@@ -1,8 +1,22 @@
 ## What's new
 
-- **First-run screen:** pick the programs and websites to count and set an optional daily goal. It is shown only to new users.
-- **Fixed:** program rules written as a file name (for example `Code.exe`) now work on Windows.
-- **Fixed:** the weekly average counts only the days that have already passed.
+- **Browser extension for Brave (optional):** website rules can now match the address of the active tab, not only the window title. A rule like `github.com` works even when the page title does not contain the site name.
+- **New card in Settings:** install steps, buttons to open the extension folder and copy the key, and the connection status.
+- **Fixed:** long rule names are no longer cut off in Settings. The program and website lists are now one below the other.
+
+## How the extension works
+
+- It sends the address and title of the active tab to WorkFlow on your computer (`127.0.0.1`) when you switch or load a tab, and about every 30 seconds.
+- Requests are accepted only with a secret key that is generated on your computer.
+- WorkFlow keeps only the domain and path, in memory. Query parameters and anchors are dropped, and the address is not saved to the database.
+- Private windows are not sent.
+- Website rules are checked against the address first, then against the window title. Program rules still come first.
+
+## Set up the extension
+
+1. In Brave, open `brave://extensions` and turn on Developer mode.
+2. Click **Load unpacked** and choose the extension folder (**Settings** in WorkFlow has a button that opens it).
+3. Copy the key in WorkFlow, paste it in the extension options and save.
 
 ## Install
 
