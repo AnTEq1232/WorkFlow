@@ -29,7 +29,8 @@ const api = {
   restoreBackup: () => ipcRenderer.invoke('restore-backup'),
   getDailyGoal: () => ipcRenderer.invoke('get-daily-goal'),
   setDailyGoal: (hoursText, minutesText) =>
-    ipcRenderer.invoke('set-daily-goal', hoursText, minutesText)
+    ipcRenderer.invoke('set-daily-goal', hoursText, minutesText),
+  openMain: () => ipcRenderer.invoke('open-main')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

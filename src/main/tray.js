@@ -2,15 +2,13 @@ import { Tray, Menu, app } from 'electron'
 import { trayTooltip } from '../core/trayTooltip.js'
 import { parseStoredGoal } from '../core/dailyGoal.js'
 
-export function createTray(icon, mainWindow, pause, onPauseChange) {
+export function createTray(icon, showMainWindow, pause, onPauseChange) {
   const tray = new Tray(icon)
 
   const menu = Menu.buildFromTemplate([
     {
       label: 'Otwórz WorkFlow',
-      click: () => {
-        mainWindow.show()
-      }
+      click: showMainWindow
     },
     {
       label: 'Wstrzymaj liczenie',

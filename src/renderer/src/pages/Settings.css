@@ -1,3 +1,44 @@
+/* Dwie kolumny: po lewej co liczyć, po prawej jak liczyć i dane. */
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section h2 {
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.section .card-head h2 {
+  margin-bottom: 0;
+}
+
+.section .rule-list {
+  margin-top: 8px;
+  gap: 0;
+}
+
+/* Dwadzieścia okien nie może rozpychać całego ekranu. */
+.recent-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.rule-kind {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Card header with caption (Figma: Card / Ostatnio wykryte okna) */
 .card-head {
   display: flex;
@@ -32,7 +73,8 @@
   color: var(--muted);
 }
 
-.card ul {
+.card ul,
+.section ul {
   list-style: none;
   padding: 0;
 }
@@ -56,7 +98,10 @@
 
 .recent-program {
   flex-shrink: 0;
-  width: 130px;
+  width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
 }
@@ -100,7 +145,8 @@
 /* Add rule form */
 .rule-form {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .rule-form input,
@@ -111,6 +157,7 @@
 
 .rule-form input {
   flex: 1;
+  min-width: 0;
   padding: 0 14px;
   border: 1px solid var(--input-border);
   border-radius: 8px;
@@ -130,11 +177,11 @@
 
 .rule-form .idle-field input {
   flex: none;
-  width: 100px;
+  width: 72px;
 }
 
 .rule-form .idle-field input[type='date'] {
-  width: 160px;
+  width: 150px;
 }
 
 .idle-unit {
@@ -143,7 +190,7 @@
 }
 
 .rule-form select {
-  width: 140px;
+  width: 110px;
   padding: 0 14px;
   border: 1px solid var(--input-border);
   border-radius: 8px;
@@ -163,23 +210,11 @@
   border: none;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-text);
   font-size: 14px;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-}
-
-/* Two cards side by side (idle threshold + autostart) */
-.card-row {
-  display: flex;
-  gap: 16px;
-  align-items: stretch;
-}
-
-.card-row .card {
-  flex: 1;
-  min-width: 0;
 }
 
 .check-row {
@@ -189,26 +224,13 @@
   font-size: 14px;
 }
 
-/* Programs and sites side by side */
-.rule-lists {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.rule-lists .card {
-  flex: 1;
-  min-width: 0;
-}
-
 .rule-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  background: var(--surface-subtle);
-  border-radius: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
 }
 
 .rule-row button {
