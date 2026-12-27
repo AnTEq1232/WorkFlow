@@ -47,7 +47,7 @@
       titles like `... · user/repo – Brave` do not contain the site name, so rules like "GitHub" miss them)
   - [x] Stage 1: local server in `main` receives the URL; `classify` matches site rules against URL, title as fallback (with tests)
   - [x] Stage 2: extension in `browser-extension/` sends the active tab URL (secret key against fake requests)
-  - [ ] Stage 3: Settings card "Browser extension" with install steps (Brave: load unpacked) and connection status
+  - [x] Stage 3: Settings card "Browser extension" with install steps (Brave: load unpacked) and connection status
   - [ ] Decide distribution: load unpacked (free, manual) vs. publish in a store (one click, needs developer account)
   - [x] Change name of rules for simple organisation (done as rule aliases)
 

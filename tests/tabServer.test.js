@@ -22,6 +22,16 @@ describe('tabServer', () => {
     expect(server.getTab()).toEqual({ url: 'github.com/a', title: 'a' })
   })
 
+  it('pamieta, kiedy rozszerzenie ostatnio sie odezwalo', async () => {
+    const url = await start()
+    expect(server.getState()).toEqual({ listening: true, lastSeen: null })
+    await send(url, 'zly')
+    expect(server.getState().lastSeen).toBe(null)
+    const before = Date.now()
+    await send(url, 'sekret')
+    expect(server.getState().lastSeen).toBeGreaterThanOrEqual(before)
+  })
+
   it('odrzuca zly klucz', async () => {
     const url = await start()
     expect((await send(url, 'zly')).status).toBe(401)
@@ -49,6 +59,7 @@ describe('tabServer', () => {
     const url = await start()
     const second = createTabServer({ key: 'x', port: Number(new URL(url).port) })
     expect(await second.ready).toBe(null)
+    expect(second.getState().listening).toBe(false)
     second.close()
   })
 })

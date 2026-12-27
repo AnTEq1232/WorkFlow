@@ -5,9 +5,14 @@ directories:
 files:
   - '!**/.vscode/*'
   - '!src/*'
+  - '!browser-extension/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+# Rozszerzenie leży obok aplikacji jako zwykły folder, żeby Brave mógł go załadować.
+extraResources:
+  - from: browser-extension
+    to: browser-extension
 asarUnpack:
   - resources/**
 win:
