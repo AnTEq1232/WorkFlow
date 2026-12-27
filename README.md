@@ -4,7 +4,14 @@ A Windows desktop app that automatically tracks how many hours a day you actuall
 
 ![WorkFlow demo with sample data](docs/demo.gif)
 
-<img width="642" height="441" alt="Today screen" src="https://github.com/user-attachments/assets/f153fb24-6d72-46e8-8066-1ff1e4a0db6d" />
+[Watch the video presentation (41 s, in Polish)](docs/presentation.mp4)
+
+<img width="24%" alt="How much time do I really code" src="docs/overview-1.png" />
+<img width="24%" alt="Day and week in one view" src="docs/overview-2.png" />
+<img width="24%" alt="Tray view" src="docs/overview-3.png" />
+<img width="24%" alt="You choose what counts" src="docs/overview-4.png" />
+
+<img width="642" alt="Time screen" src="docs/time.png" />
 
 ## Why I built it
 
@@ -14,15 +21,16 @@ I wanted to know how much time I really spend coding, not how much I think I do.
 
 - Counts time only in the programs and websites you choose (editors, IDEs, terminal, documentation, Claude, etc.).
 - Looks at the active window only.
-- Ignores idle time (after 5 minutes without input).
+- Ignores idle time (after 5 minutes without input by default, adjustable in Settings).
 - One time view: daily bars split by program, totals for a day or the whole week, including previous weeks.
 - Click the tray icon for a compact version of that view.
 - Daily goal with a progress bar and a notification.
+- Rename programs and websites, and edit rules without losing their history.
 - First-run screen with suggested programs, websites and a daily goal.
 - Pause tracking from the tray menu; light and dark theme, or the same as Windows.
-- Export usage to CSV, back up and restore all data.
+- Import and export rules (JSON or CSV), export usage to CSV, back up and restore all data.
 - Settings list recently detected windows, so you can add a rule in two clicks.
-- Runs in the background with a system tray icon and starts with Windows.
+- Runs in the background with a system tray icon and can start with Windows.
 - All data stays on your computer.
 
 ## Download and install
@@ -36,11 +44,11 @@ The installer is not code-signed, so Windows SmartScreen or your antivirus may s
 ## How to add programs and websites
 
 - **Program:** the program name shown in the recent windows list (for example `Visual Studio Code`) or its executable file name (`Code.exe`).
-- **Website:** a fragment of the browser window title, for example `GitHub`. With the browser extension, the rule is also matched against the URL of the active tab.
+- **Website:** a fragment of the browser window title, for example `GitHub`. `*` stands for any text. With the browser extension, the rule is also matched against the URL of the active tab.
 - In Settings, the "Recently detected windows" list shows what the app has seen. Click **Program** or **Strona** to copy it into the form, shorten the text and add the rule.
 
-<img width="629" height="442" alt="Week screen" src="https://github.com/user-attachments/assets/68408902-ee24-4216-8466-eec6b3a382e4" />
-<img width="629" height="600" alt="Settings screen" src="https://github.com/user-attachments/assets/b37e1624-cea2-48d1-bf49-4b97972466cb" />
+<img width="629" alt="Settings screen" src="docs/settings.png" />
+<img width="270" alt="Tray view" src="docs/tray.png" />
 
 ## Browser extension (Brave)
 
