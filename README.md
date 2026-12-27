@@ -2,14 +2,7 @@
 
 A Windows desktop app that automatically tracks how many hours a day you actually spend programming.
 
-![WorkFlow demo with sample data](docs/demo.gif)
-
-[Watch the video presentation (41 s, in Polish)](docs/presentation.mp4)
-
-<img width="24%" alt="How much time do I really code" src="docs/overview-1.png" />
-<img width="24%" alt="Day and week in one view" src="docs/overview-2.png" />
-<img width="24%" alt="Tray view" src="docs/overview-3.png" />
-<img width="24%" alt="You choose what counts" src="docs/overview-4.png" />
+<a href="docs/presentation.mp4"><img width="540" alt="WorkFlow video presentation (in Polish, sample data)" src="docs/presentation.gif" /></a>
 
 <img width="642" alt="Time screen" src="docs/time.png" />
 
