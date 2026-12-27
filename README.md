@@ -36,11 +36,15 @@ The installer is not code-signed, so Windows SmartScreen or your antivirus may s
 ## How to add programs and websites
 
 - **Program:** the program name shown in the recent windows list (for example `Visual Studio Code`) or its executable file name (`Code.exe`).
-- **Website:** a fragment of the browser window title, for example `GitHub`. The app matches the window title, not the URL.
+- **Website:** a fragment of the browser window title, for example `GitHub`. With the browser extension, the rule is also matched against the URL of the active tab.
 - In Settings, the "Recently detected windows" list shows what the app has seen. Click **Program** or **Strona** to copy it into the form, shorten the text and add the rule.
 
 <img width="629" height="442" alt="Week screen" src="https://github.com/user-attachments/assets/68408902-ee24-4216-8466-eec6b3a382e4" />
 <img width="629" height="600" alt="Settings screen" src="https://github.com/user-attachments/assets/b37e1624-cea2-48d1-bf49-4b97972466cb" />
+
+## Browser extension (Brave)
+
+Optional. It sends the address of the active tab to the app on your computer, so website rules work even when the title does not contain the site name. Open **Settings** and follow the steps in the "Rozszerzenie przeglądarki" card.
 
 ## Tech stack
 
@@ -69,9 +73,9 @@ npm run dev
 ## Limitations
 
 - Windows only.
-- Website detection is based on the browser window title, not the page URL. Some titles do not contain the site name. A browser extension that sends the URL is planned.
+- Without the browser extension, website detection is based on the window title only. The extension has to be loaded by hand and currently works with Brave.
 - The installer is not code-signed.
 
 ## Roadmap
 
-Browser extension for URL detection, monthly and yearly views, login and multi-device sync.
+Monthly and yearly views, login and multi-device sync.

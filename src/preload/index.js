@@ -30,6 +30,9 @@ const api = {
   getDailyGoal: () => ipcRenderer.invoke('get-daily-goal'),
   setDailyGoal: (hoursText, minutesText) =>
     ipcRenderer.invoke('set-daily-goal', hoursText, minutesText),
+  getExtensionInfo: () => ipcRenderer.invoke('get-extension-info'),
+  copyExtensionKey: () => ipcRenderer.invoke('copy-extension-key'),
+  openExtensionFolder: () => ipcRenderer.invoke('open-extension-folder'),
   openMain: () => ipcRenderer.invoke('open-main')
 }
 

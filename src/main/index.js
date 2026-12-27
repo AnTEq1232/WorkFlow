@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain, dialog, nativeTheme } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, nativeTheme, clipboard } from 'electron'
 import { join, extname } from 'path'
 import { readFileSync, writeFileSync } from 'fs'
 import { randomBytes } from 'crypto'
@@ -9,7 +9,8 @@ import { startSampler, getLastActivity, getRecentWindows, clearRecentWindows } f
 import { createTray, updateTrayTooltip } from './tray.js'
 import { createTrayPopup } from './trayPopup.js'
 import { createGoalNotifier } from './goalNotifier.js'
-import { createTabServer } from './tabServer.js'
+import { createTabServer, TAB_SERVER_PORT } from './tabServer.js'
+import { extensionStatus } from '../core/extensionStatus.js'
 import { getToday } from '../core/date.js'
 import { createPause } from '../core/pause.js'
 import { needsOnboarding, finishOnboarding } from '../core/onboarding.js'
@@ -282,9 +283,25 @@ if (!gotLock) {
       db.setSetting('extensionKey', randomBytes(24).toString('hex'))
     }
     // Dev ma inny port, żeby nie kolidował z zainstalowaną aplikacją.
-    const tabServer = createTabServer({
-      key: db.getSetting('extensionKey'),
-      ...(is.dev && { port: 47822 })
+    const tabPort = is.dev ? 47822 : TAB_SERVER_PORT
+    const tabServer = createTabServer({ key: db.getSetting('extensionKey'), port: tabPort })
+    ipcMain.handle('get-extension-info', () => {
+      const state = tabServer.getState()
+      const now = Date.now()
+      return {
+        status: extensionStatus(state, now),
+        ago: state.lastSeen === null ? null : Math.floor((now - state.lastSeen) / 1000),
+        customPort: tabPort === TAB_SERVER_PORT ? null : tabPort
+      }
+    })
+    // Klucz trafia tylko do schowka, interfejs nie musi go znać.
+    ipcMain.handle('copy-extension-key', () => {
+      clipboard.writeText(db.getSetting('extensionKey'))
+    })
+    // shell.openPath zwraca pusty tekst, gdy się udało.
+    ipcMain.handle('open-extension-folder', async () => {
+      const base = app.isPackaged ? process.resourcesPath : app.getAppPath()
+      return (await shell.openPath(join(base, 'browser-extension'))) === ''
     })
     startSampler(
       db,

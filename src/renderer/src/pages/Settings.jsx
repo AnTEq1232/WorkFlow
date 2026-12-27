@@ -3,6 +3,7 @@ import { isCovered } from '../../../core/recentWindows'
 import { splitGoal } from '../../../core/dailyGoal'
 import { getToday } from '../../../core/date'
 import { aliasOf } from '../../../core/rulesExport'
+import ExtensionCard from '../components/ExtensionCard'
 import './Settings.css'
 
 const SAVE_ERROR = 'Nie udało się zapisać pliku.'
@@ -444,6 +445,7 @@ function Settings() {
             regułę.
           </p>
         </section>
+        <ExtensionCard />
       </div>
       <div className="settings-col">
         <section className="section">
